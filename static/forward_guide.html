@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">מדריך העברה אוטומטית - Gmail & Outlook</title>
+    <link rel="icon" href="data:,">
+
+    <style>
+        body {
+            background-color: #0b132b;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            line-height: 1.7;
+            padding: 25px 16px;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 22px;
+        }
+        h1 { color: #7dd3fc; text-align: center; margin-bottom: 10px; font-size: 24px; }
+        h2 { color: #4ade80; margin-top: 0; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 8px; font-size: 19px; }
+        code {
+            background: #1e293b;
+            color: #4ade80;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            direction: ltr;
+            display: inline-block;
+        }
+        .highlight { color: #fde047; font-weight: bold; }
+        ol { padding-right: 22px; padding-left: 22px; font-size: 16px; }
+        li { margin-bottom: 10px; }
+        .btn-close {
+            display: block;
+            width: 240px;
+            margin: 20px auto;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="mainHeading">📘 מדריך הגדרת העברה אוטומטית (Auto-Forward)</h1>
+    <p id="subHeading" style="text-align: center; font-size: 16px; color: #cbd5e1;">
+        הגדרה חד-פעמית של דקה אחת — וכל חשבונית או קבלה שתקבלו ייקלטו אוטומטית במערכת!
+    </p>
+
+    <div class="card">
+        <h2 id="gmailHeading">1️⃣ הגדרה ב-Gmail (ג'ימייל)</h2>
+        <ol id="gmailSteps">
+            <li>פתחו את <strong>Gmail</strong> במחשב ולחצו למעלה משמאל על סמל <strong>גלגל השיניים (הגדרות / Settings)</strong> ← <strong>הצגת כל ההגדרות (See all settings)</strong>.</li>
+            <li>עברו ללשונית <strong>העברה ו-POP/IMAP (Forwarding and POP/IMAP)</strong>.</li>
+            <li>לחצו על <strong>הוסף כתובת להעברה (Add a forwarding address)</strong> והדביקו את הכתובת: <code>appsalarybeno@gmail.com</code> ← לחצו <strong>הבא (Next)</strong> ← <strong>המשך (Proceed)</strong>.</li>
+            <li><strong>חשוב:</strong> המערכת תשלח קוד/קישור אימות חד-פעמי למנהל המערכת לאישור החיבור.</li>
+            <li>לאחר האישור, חזרו להגדרות Gmail ← בתיבת החיפוש למעלה לחצו על <strong>סמל המסננים (Show search options)</strong>.</li>
+            <li>בשדה <strong>כולל את המילים (Has the words)</strong> רשמו: <span class="highlight">חשבונית OR קבלה OR Invoice OR Receipt</span> ← לחצו <strong>צור מסנן (Create filter)</strong>.</li>
+            <li>סמנו V ליד <strong>העבר אל (Forward it to)</strong>, בחרו את <code>appsalarybeno@gmail.com</code> ולחצו <strong>צור מסנן (Create filter)</strong>.</li>
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2 id="outlookHeading">2️⃣ הגדרה ב-Outlook (אאוטלוק)</h2>
+        <ol id="outlookSteps">
+            <li>פתחו את <strong>Outlook</strong> ולחצו למעלה על סמל <strong>גלגל השיניים (הגדרות / Settings)</strong>.</li>
+            <li>בחרו בתפריט <strong>דואר (Mail)</strong> ← <strong>כללים (Rules)</strong> ← לחצו על <strong>הוסף כלל חדש (Add new rule)</strong>.</li>
+            <li>תנו לכלל שם (למשל: <span class="highlight">QuickBill Auto Forward</span>).</li>
+            <li>תחת <strong>הוסף תנאי (Add a condition)</strong>: בחרו <strong>הנושא כולל (Subject includes)</strong> והוסיפו את המילים: <span class="highlight">חשבונית</span>, <span class="highlight">קבלה</span>, <span class="highlight">Invoice</span>, <span class="highlight">Receipt</span>.</li>
+            <li>תחת <strong>הוסף פעולה (Add an action)</strong>: בחרו <strong>העבר אל (Forward to)</strong> והזינו: <code>appsalarybeno@gmail.com</code>.</li>
+            <li>לחצו על <strong>שמור (Save)</strong>.</li>
+        </ol>
+    </div>
+
+    <a id="backBtn" href="javascript:if(window.history.length > 1){history.back();}else{window.close();}" class="btn-close">
+        ✖ סגור מדריך וחזור
+    </a>
+
+<script>
+(function () {
+  const activeLang = (localStorage.getItem("lang") || document.documentElement.lang || "he").trim();
+  if (activeLang === "he") return;
+
+  const RTL_LANGS = ["he", "ar", "fa", "ur"];
+
+  const GUIDE_DICT = {
+    en: {
+      pageTitle: "Auto-Forward Guide - Gmail & Outlook",
+      main: "📘 Auto-Forward Setup Guide",
+      sub: "A one-time 1-minute setup — and every invoice or receipt you receive will automatically import into the system!",
+      gmailH: "1️⃣ Setup in Gmail",
+      gmail: [
+        "Open <strong>Gmail</strong> on your computer and click the <strong>Gear icon (Settings)</strong> at the top right ← <strong>See all settings</strong>.",
+        "Go to the <strong>Forwarding and POP/IMAP</strong> tab.",
+        "Click <strong>Add a forwarding address</strong> and paste: <code>appsalarybeno@gmail.com</code> ← click <strong>Next</strong> ← <strong>Proceed</strong>.",
+        "<strong>Important:</strong> The system will send a one-time verification link/code to the administrator to approve the connection.",
+        "Once approved, return to Gmail ← click the <strong>Show search options</strong> filter icon inside the top search bar.",
+        "In the <strong>Has the words</strong> field, enter: <span class='highlight'>Invoice OR Receipt</span> ← click <strong>Create filter</strong>.",
+        "Check <strong>Forward it to</strong>, select <code>appsalarybeno@gmail.com</code>, and click <strong>Create filter</strong>."
+      ],
+      outlookH: "2️⃣ Setup in Outlook",
+      outlook: [
+        "Open <strong>Outlook</strong> and click the <strong>Gear icon (Settings)</strong> at the top.",
+        "Select <strong>Mail</strong> ← <strong>Rules</strong> ← click <strong>Add new rule</strong>.",
+        "Give the rule a name (e.g., <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Under <strong>Add a condition</strong>: select <strong>Subject includes</strong> and add the words: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>.",
+        "Under <strong>Add an action</strong>: select <strong>Forward to</strong> and enter: <code>appsalarybeno@gmail.com</code>.",
+        "Click <strong>Save</strong>."
+      ],
+      back: "↩ Back to Previous Page"
+    },
+    fr: {
+      pageTitle: "Guide de transfert automatique - Gmail & Outlook",
+      main: "📘 Guide de configuration du transfert automatique",
+      sub: "Une configuration unique d'une minute — et chaque facture ou reçu que vous recevez sera importé automatiquement !",
+      gmailH: "1️⃣ Configuration dans Gmail",
+      gmail: [
+        "Ouvrez <strong>Gmail</strong> sur votre ordinateur et cliquez sur l'icône <strong>Engrenage (Paramètres)</strong> ← <strong>Voir tous les paramètres</strong>.",
+        "Allez dans l'onglet <strong>Transfert et POP/IMAP</strong>.",
+        "Cliquez sur <strong>Ajouter une adresse de transfert</strong> et collez : <code>appsalarybeno@gmail.com</code> ← cliquez sur <strong>Suivant</strong> ← <strong>Continuer</strong>.",
+        "<strong>Important :</strong> Le système enverra un lien/code de vérification unique à l'administrateur pour approuver la connexion.",
+        "Une fois approuvé, retournez dans Gmail ← cliquez sur l'icône <strong>Afficher les options de recherche</strong> dans la barre de recherche.",
+        "Dans le champ <strong>Contient les mots</strong>, saisissez : <span class='highlight'>Invoice OR Receipt OR Facture OR Reçu</span> ← cliquez sur <strong>Créer un filtre</strong>.",
+        "Cochez <strong>Transférer à</strong>, sélectionnez <code>appsalarybeno@gmail.com</code> et cliquez sur <strong>Créer un filtre</strong>."
+      ],
+      outlookH: "2️⃣ Configuration dans Outlook",
+      outlook: [
+        "Ouvrez <strong>Outlook</strong> et cliquez sur l'icône <strong>Engrenage (Paramètres)</strong> en haut.",
+        "Sélectionnez <strong>Courrier</strong> ← <strong>Règles</strong> ← cliquez sur <strong>Ajouter une nouvelle règle</strong>.",
+        "Donnez un nom à la règle (ex. : <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Sous <strong>Ajouter une condition</strong> : choisissez <strong>L'objet inclut</strong> et ajoutez : <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Facture</span>, <span class='highlight'>Reçu</span>.",
+        "Sous <strong>Ajouter une action</strong> : choisissez <strong>Transférer à</strong> et saisissez : <code>appsalarybeno@gmail.com</code>.",
+        "Cliquez sur <strong>Enregistrer</strong>."
+      ],
+      back: "↩ Retour à la page précédente"
+    },
+    es: {
+      pageTitle: "Guía de reenvío automático - Gmail & Outlook",
+      main: "📘 Guía de configuración de reenvío automático",
+      sub: "Una configuración única de 1 minuto — ¡y cada factura o recibo que reciba se importará automáticamente al sistema!",
+      gmailH: "1️⃣ Configuración en Gmail",
+      gmail: [
+        "Abra <strong>Gmail</strong> en su computadora y haga clic en el ícono de <strong>Engranaje (Configuración)</strong> ← <strong>Ver toda la configuración</strong>.",
+        "Vaya a la pestaña <strong>Reenvío y correo POP/IMAP</strong>.",
+        "Haga clic en <strong>Añadir una dirección de reenvío</strong> y pegue: <code>appsalarybeno@gmail.com</code> ← haga clic en <strong>Siguiente</strong> ← <strong>Continuar</strong>.",
+        "<strong>Importante:</strong> El sistema enviará un enlace/código de verificación único al administrador para aprobar la conexión.",
+        "Una vez aprobado, vuelva a Gmail ← haga clic en el ícono <strong>Mostrar opciones de búsqueda</strong> en la barra superior.",
+        "En el campo <strong>Contiene las palabras</strong>, escriba: <span class='highlight'>Invoice OR Receipt OR Factura OR Recibo</span> ← haga clic en <strong>Crear filtro</strong>.",
+        "Marque <strong>Reenviar a</strong>, seleccione <code>appsalarybeno@gmail.com</code> y haga clic en <strong>Crear filtro</strong>."
+      ],
+      outlookH: "2️⃣ Configuración en Outlook",
+      outlook: [
+        "Abra <strong>Outlook</strong> y haga clic en el ícono de <strong>Engranaje (Configuración)</strong> arriba.",
+        "Seleccione <strong>Correo</strong> ← <strong>Reglas</strong> ← haga clic en <strong>Agregar nueva regla</strong>.",
+        "Asigne un nombre a la regla (ej.: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "En <strong>Agregar una condición</strong>: seleccione <strong>El asunto incluye</strong> y agregue: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Factura</span>, <span class='highlight'>Recibo</span>.",
+        "En <strong>Agregar una acción</strong>: seleccione <strong>Reenviar a</strong> e ingrese: <code>appsalarybeno@gmail.com</code>.",
+        "Haga clic en <strong>Guardar</strong>."
+      ],
+      back: "↩ Volver a la página anterior"
+    },
+    de: {
+      pageTitle: "Anleitung zur automatischen Weiterleitung - Gmail & Outlook",
+      main: "📘 Anleitung für automatische Weiterleitung",
+      sub: "Eine einmalige Einrichtung von 1 Minute — und jede Rechnung oder Quittung wird automatisch ins System importiert!",
+      gmailH: "1️⃣ Einrichtung in Gmail",
+      gmail: [
+        "Öffnen Sie <strong>Gmail</strong> am Computer und klicken Sie oben rechts auf das <strong>Zahnrad-Symbol (Einstellungen)</strong> ← <strong>Alle Einstellungen aufrufen</strong>.",
+        "Wechseln Sie zum Tab <strong>Weiterleitung und POP/IMAP</strong>.",
+        "Klicken Sie auf <strong>Weiterleitungsadresse hinzufügen</strong> und fügen Sie ein: <code>appsalarybeno@gmail.com</code> ← klicken Sie auf <strong>Weiter</strong> ← <strong>Fortfahren</strong>.",
+        "<strong>Wichtig:</strong> Das System sendet einen einmaligen Bestätigungslink/-code an den Administrator.",
+        "Nach der Bestätigung kehren Sie zu Gmail zurück ← klicken Sie oben in der Suchleiste auf <strong>Suchoptionen anzeigen</strong>.",
+        "Geben Sie im Feld <strong>Enthält die Wörter</strong> ein: <span class='highlight'>Invoice OR Receipt OR Rechnung OR Beleg</span> ← klicken Sie auf <strong>Filter erstellen</strong>.",
+        "Aktivieren Sie <strong>Weiterleiten an</strong>, wählen Sie <code>appsalarybeno@gmail.com</code> und klicken Sie auf <strong>Filter erstellen</strong>."
+      ],
+      outlookH: "2️⃣ Einrichtung in Outlook",
+      outlook: [
+        "Öffnen Sie <strong>Outlook</strong> und klicken Sie oben auf das <strong>Zahnrad-Symbol (Einstellungen)</strong>.",
+        "Wählen Sie <strong>E-Mail</strong> ← <strong>Regeln</strong> ← klicken Sie auf <strong>Neue Regel hinzufügen</strong>.",
+        "Geben Sie der Regel einen Namen (z. B. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Unter <strong>Bedingung hinzufügen</strong>: wählen Sie <strong>Betreff enthält</strong> und fügen Sie hinzu: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Rechnung</span>, <span class='highlight'>Beleg</span>.",
+        "Unter <strong>Aktion hinzufügen</strong>: wählen Sie <strong>Weiterleiten an</strong> und geben Sie ein: <code>appsalarybeno@gmail.com</code>.",
+        "Klicken Sie auf <strong>Speichern</strong>."
+      ],
+      back: "↩ Zurück zur vorherigen Seite"
+    },
+    ru: {
+      pageTitle: "Инструкция по автопересылке - Gmail и Outlook",
+      main: "📘 Инструкция по настройке автопересылки",
+      sub: "Разовая настройка за 1 минуту — и каждый счет или чек будет автоматически попадать в систему!",
+      gmailH: "1️⃣ Настройка в Gmail",
+      gmail: [
+        "Откройте <strong>Gmail</strong> на компьютере и нажмите на значок <strong>шестеренки (Настройки)</strong> ← <strong>Все настройки</strong>.",
+        "Перейдите на вкладку <strong>Пересылка и POP/IMAP</strong>.",
+        "Нажмите <strong>Добавить адрес пересылки</strong> и вставьте: <code>appsalarybeno@gmail.com</code> ← нажмите <strong>Далее</strong> ← <strong>Продолжить</strong>.",
+        "<strong>Важно:</strong> Система отправит одноразовую ссылку/код подтверждения администратору для одобрения.",
+        "После подтверждения вернитесь в Gmail ← нажмите значок <strong>Показать параметры поиска</strong> в верхней строке поиска.",
+        "В поле <strong>Содержит слова</strong> введите: <span class='highlight'>Invoice OR Receipt OR Счет OR Чек</span> ← нажмите <strong>Создать фильтр</strong>.",
+        "Отметьте <strong>Переслать на адрес</strong>, выберите <code>appsalarybeno@gmail.com</code> и нажмите <strong>Создать фильтр</strong>."
+      ],
+      outlookH: "2️⃣ Настройка в Outlook",
+      outlook: [
+        "Откройте <strong>Outlook</strong> и нажмите на значок <strong>шестеренки (Настройки)</strong> вверху.",
+        "Выберите <strong>Почта</strong> ← <strong>Правила</strong> ← нажмите <strong>Добавить новое правило</strong>.",
+        "Задайте имя правила (например: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "В разделе <strong>Добавить условие</strong>: выберите <strong>Тема включает</strong> и добавьте слова: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Счет</span>, <span class='highlight'>Чек</span>.",
+        "В разделе <strong>Добавить действие</strong>: выберите <strong>Переслать на</strong> и укажите: <code>appsalarybeno@gmail.com</code>.",
+        "Нажмите <strong>Сохранить</strong>."
+      ],
+      back: "↩ Вернуться на предыдущую страницу"
+    },
+    ar: {
+      pageTitle: "دليل إعادة التوجيه التلقائي - Gmail و Outlook",
+      main: "📘 دليل إعداد إعادة التوجيه التلقائي",
+      sub: "إعداد لمرة واحدة يستغرق دقيقة واحدة — وسيتم استيراد كل فاتورة أو إيصال تستلمه تلقائيًا إلى النظام!",
+      gmailH: "1️⃣ الإعداد في Gmail",
+      gmail: [
+        "افتح <strong>Gmail</strong> على الكمبيوتر واضغط على رمز <strong>الترس (الإعدادات)</strong> ← <strong>عرض جميع الإعدادات</strong>.",
+        "انتقل إلى علامة التبويب <strong>إعادة التوجيه وPOP/IMAP</strong>.",
+        "اضغط على <strong>إضافة عنوان لإعادة التوجيه</strong> والصق: <code>appsalarybeno@gmail.com</code> ← اضغط <strong>التالي</strong> ← <strong>متابعة</strong>.",
+        "<strong>مهم:</strong> سيرسل النظام رابط/رمز تحقق لمرة واحدة إلى مسؤول النظام للموافقة على الربط.",
+        "بعد الموافقة، ارجع إلى Gmail ← اضغط على رمز <strong>إظهار خيارات البحث</strong> في شريط البحث العلوي.",
+        "في حقل <strong>يحتوي على الكلمات</strong>، اكتب: <span class='highlight'>Invoice OR Receipt OR فاتورة OR إيصال</span> ← اضغط <strong>إنشاء فلتر</strong>.",
+        "حدد <strong>إعادة التوجيه إلى</strong>، واختر <code>appsalarybeno@gmail.com</code> ثم اضغط <strong>إنشاء فلتر</strong>."
+      ],
+      outlookH: "2️⃣ الإعداد في Outlook",
+      outlook: [
+        "افتح <strong>Outlook</strong> واضغط على رمز <strong>الترس (الإعدادات)</strong> في الأعلى.",
+        "اختر <strong>البريد</strong> ← <strong>القواعد</strong> ← اضغط على <strong>إضافة قاعدة جديدة</strong>.",
+        "أعطِ القاعدة اسمًا (مثلاً: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "تحت <strong>إضافة شرط</strong>: اختر <strong>يتضمن الموضوع</strong> وأضف الكلمات: <span class='highlight'>Invoice</span>، <span class='highlight'>Receipt</span>، <span class='highlight'>فاتورة</span>، <span class='highlight'>إيصال</span>.",
+        "تحت <strong>إضافة إجراء</strong>: اختر <strong>إعادة التوجيه إلى</strong> وأدخل: <code>appsalarybeno@gmail.com</code>.",
+        "اضغط على <strong>حفظ</strong>."
+      ],
+      back: "↩ العودة إلى الصفحة السابقة"
+    },
+    "zh-CN": {
+      pageTitle: "自动转发指南 - Gmail 和 Outlook",
+      main: "📘 自动转发设置指南",
+      sub: "只需一次 1 分钟设置 — 您收到的每张发票或收据都将自动导入系统！",
+      gmailH: "1️⃣ 在 Gmail 中设置",
+      gmail: [
+        "在电脑上打开 <strong>Gmail</strong>，点击右上角的<strong>齿轮图标（设置）</strong> ← <strong>查看所有设置</strong>。",
+        "切换到<strong>转发和 POP/IMAP</strong> 选项卡。",
+        "点击<strong>添加转发地址</strong>并粘贴：<code>appsalarybeno@gmail.com</code> ← 点击<strong>下一步</strong> ← <strong>继续</strong>。",
+        "<strong>重要提示：</strong> 系统将向管理员发送一次性验证链接/验证码以批准连接。",
+        "批准后返回 Gmail ← 点击顶部搜索栏中的<strong>显示搜索选项</strong>图标。",
+        "在<strong>包含字词</strong>框中输入：<span class='highlight'>Invoice OR Receipt OR 发票 OR 收据</span> ← 点击<strong>创建过滤器</strong>。",
+        "勾选<strong>转发至</strong>，选择 <code>appsalarybeno@gmail.com</code>，然后点击<strong>创建过滤器</strong>。"
+      ],
+      outlookH: "2️⃣ 在 Outlook 中设置",
+      outlook: [
+        "打开 <strong>Outlook</strong> 并点击顶部的<strong>齿轮图标（设置）</strong>。",
+        "选择<strong>邮件</strong> ← <strong>规则</strong> ← 点击<strong>添加新规则</strong>。",
+        "为规则命名（例如：<span class='highlight'>QuickBill Auto Forward</span>）。",
+        "在<strong>添加条件</strong>下：选择<strong>主题包含</strong>并添加以下字词：<span class='highlight'>Invoice</span>、<span class='highlight'>Receipt</span>、<span class='highlight'>发票</span>、<span class='highlight'>收据</span>。",
+        "在<strong>添加操作</strong>下：选择<strong>转发至</strong>并输入：<code>appsalarybeno@gmail.com</code>。",
+        "点击<strong>保存</strong>。"
+      ],
+      back: "↩ 返回上一页"
+    },
+    ja: {
+      pageTitle: "自動転送ガイド - Gmail & Outlook",
+      main: "📘 自動転送設定ガイド",
+      sub: "最初の一度だけ1分の設定で、受信した請求書や領収書が自動的にシステムへ取り込まれます！",
+      gmailH: "1️⃣ Gmail での設定",
+      gmail: [
+        "パソコンで <strong>Gmail</strong> を開き、右上の<strong>歯車アイコン（設定）</strong> ← <strong>すべての設定を表示</strong>をクリックします。",
+        "<strong>メール転送と POP/IMAP</strong> タブに移動します。",
+        "<strong>転送先アドレスを追加</strong>をクリックし、<code>appsalarybeno@gmail.com</code> を貼り付けて <strong>次へ</strong> ← <strong>続行</strong>をクリックします。",
+        "<strong>重要：</strong> 接続を承認するため、管理者へ1回限りの確認リンク/コードが送信されます。",
+        "承認後、Gmail に戻り、上部検索バーの<strong>検索オプションを表示</strong>アイコンをクリックします。",
+        "<strong>含む</strong>の欄に <span class='highlight'>Invoice OR Receipt OR 請求書 OR 領収書</span> と入力し、<strong>フィルタを作成</strong>をクリックします。",
+        "<strong>次のアドレスに転送する</strong>にチェックを入れ、<code>appsalarybeno@gmail.com</code> を選択して <strong>フィルタを作成</strong>をクリックします。"
+      ],
+      outlookH: "2️⃣ Outlook での設定",
+      outlook: [
+        "<strong>Outlook</strong> を開き、上部の<strong>歯車アイコン（設定）</strong>をクリックします。",
+        "<strong>メール</strong> ← <strong>ルール</strong> を選択し、<strong>新しいルールを追加</strong>をクリックします。",
+        "ルール名を入力します（例：<span class='highlight'>QuickBill Auto Forward</span>）。",
+        "<strong>条件を追加</strong>で<strong>件名に次を含む</strong>を選び、<span class='highlight'>Invoice</span>、<span class='highlight'>Receipt</span>、<span class='highlight'>請求書</span>、<span class='highlight'>領収書</span> を追加します。",
+        "<strong>アクションを追加</strong>で<strong>転送先</strong>を選び、<code>appsalarybeno@gmail.com</code> を入力します。",
+        "<strong>保存</strong>をクリックします。"
+      ],
+      back: "↩ 前のページに戻る"
+    },
+    hi: {
+      pageTitle: "ऑटो-फ़ॉरवर्ड गाइड - Gmail और Outlook",
+      main: "📘 ऑटो-फ़ॉरवर्ड सेटअप गाइड",
+      sub: "केवल एक बार 1 मिनट का सेटअप — और आपके द्वारा प्राप्त प्रत्येक चालान या रसीद स्वचालित रूप से सिस्टम में आ जाएगी!",
+      gmailH: "1️⃣ Gmail में सेटअप",
+      gmail: [
+        "कंप्यूटर पर <strong>Gmail</strong> खोलें और ऊपर दाईं ओर <strong>गियर आइकन (Settings)</strong> ← <strong>See all settings</strong> पर क्लिक करें।",
+        "<strong>Forwarding and POP/IMAP</strong> टैब पर जाएं।",
+        "<strong>Add a forwarding address</strong> पर क्लिक करें और पेस्ट करें: <code>appsalarybeno@gmail.com</code> ← <strong>Next</strong> ← <strong>Proceed</strong> पर क्लिक करें।",
+        "<strong>महत्वपूर्ण:</strong> कनेक्शन को स्वीकृत करने के लिए सिस्टम व्यवस्थापक को एक बार का सत्यापन लिंक/कोड भेजेगा।",
+        "स्वीकृति के बाद Gmail पर लौटें ← शीर्ष खोज बार में <strong>Show search options</strong> फ़िल्टर आइकन पर क्लिक करें।",
+        "<strong>Has the words</strong> फ़ील्ड में दर्ज करें: <span class='highlight'>Invoice OR Receipt OR चालान OR रसीद</span> ← <strong>Create filter</strong> पर क्लिक करें।",
+        "<strong>Forward it to</strong> पर टिक करें, <code>appsalarybeno@gmail.com</code> चुनें और <strong>Create filter</strong> पर क्लिक करें।"
+      ],
+      outlookH: "2️⃣ Outlook में सेटअप",
+      outlook: [
+        "<strong>Outlook</strong> खोलें और ऊपर <strong>गियर आइकन (Settings)</strong> पर क्लिक करें।",
+        "<strong>Mail</strong> ← <strong>Rules</strong> चुनें ← <strong>Add new rule</strong> पर क्लिक करें।",
+        "नियम को एक नाम दें (उदा. <span class='highlight'>QuickBill Auto Forward</span>)।",
+        "<strong>Add a condition</strong> के तहत: <strong>Subject includes</strong> चुनें और शब्द जोड़ें: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>चालान</span>, <span class='highlight'>रसीद</span>।",
+        "<strong>Add an action</strong> के तहत: <strong>Forward to</strong> चुनें और दर्ज करें: <code>appsalarybeno@gmail.com</code>।",
+        "<strong>Save</strong> पर क्लिक करें।"
+      ],
+      back: "↩ पिछले पृष्ठ पर वापस जाएं"
+    },
+    pt: {
+      pageTitle: "Guia de Encaminhamento Automático - Gmail e Outlook",
+      main: "📘 Guia de Configuração de Encaminhamento Automático",
+      sub: "Uma configuração única de 1 minuto — e cada fatura ou recibo recebido será importado automaticamente para o sistema!",
+      gmailH: "1️⃣ Configuração no Gmail",
+      gmail: [
+        "Abra o <strong>Gmail</strong> no computador e clique no ícone de <strong>Engrenagem (Configurações)</strong> ← <strong>Ver todas as configurações</strong>.",
+        "Vá para a guia <strong>Encaminhamento e POP/IMAP</strong>.",
+        "Clique em <strong>Adicionar um endereço de encaminhamento</strong> e cole: <code>appsalarybeno@gmail.com</code> ← clique em <strong>Próxima</strong> ← <strong>Continuar</strong>.",
+        "<strong>Importante:</strong> O sistema enviará um link/código de verificação único ao administrador para aprovar a conexão.",
+        "Após a aprovação, volte ao Gmail ← clique no ícone <strong>Mostrar opções de pesquisa</strong> na barra superior.",
+        "No campo <strong>Contém as palavras</strong>, digite: <span class='highlight'>Invoice OR Receipt OR Fatura OR Recibo</span> ← clique em <strong>Criar filtro</strong>.",
+        "Marque <strong>Encaminhar para</strong>, selecione <code>appsalarybeno@gmail.com</code> e clique em <strong>Criar filtro</strong>."
+      ],
+      outlookH: "2️⃣ Configuração no Outlook",
+      outlook: [
+        "Abra o <strong>Outlook</strong> e clique no ícone de <strong>Engrenagem (Configurações)</strong> no topo.",
+        "Selecione <strong>Email</strong> ← <strong>Regras</strong> ← clique em <strong>Adicionar nova regra</strong>.",
+        "Dê um nome à regra (ex.: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Em <strong>Adicionar uma condição</strong>: selecione <strong>O assunto inclui</strong> e adicione: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Fatura</span>, <span class='highlight'>Recibo</span>.",
+        "Em <strong>Adicionar uma ação</strong>: selecione <strong>Encaminhar para</strong> e digite: <code>appsalarybeno@gmail.com</code>.",
+        "Clique em <strong>Salvar</strong>."
+      ],
+      back: "↩ Voltar para a página anterior"
+    },
+    it: {
+      pageTitle: "Guida all'inoltro automatico - Gmail e Outlook",
+      main: "📘 Guida alla configurazione dell'inoltro automatico",
+      sub: "Una configurazione unica di 1 minuto — e ogni fattura o ricevuta ricevuta verrà importata automaticamente nel sistema!",
+      gmailH: "1️⃣ Configurazione in Gmail",
+      gmail: [
+        "Apri <strong>Gmail</strong> sul computer e fai clic sull'icona dell'<strong>Ingranaggio (Impostazioni)</strong> ← <strong>Visualizza tutte le impostazioni</strong>.",
+        "Vai alla scheda <strong>Inoltro e POP/IMAP</strong>.",
+        "Fai clic su <strong>Aggiungi un indirizzo di inoltro</strong> e incolla: <code>appsalarybeno@gmail.com</code> ← fai clic su <strong>Avanti</strong> ← <strong>Procedi</strong>.",
+        "<strong>Importante:</strong> Il sistema invierà un link/codice di verifica monouso all'amministratore per approvare il collegamento.",
+        "Dopo l'approvazione, torna a Gmail ← fai clic sull'icona <strong>Mostra opzioni di ricerca</strong> nella barra di ricerca.",
+        "Nel campo <strong>Contiene le parole</strong>, inserisci: <span class='highlight'>Invoice OR Receipt OR Fattura OR Ricevuta</span> ← fai clic su <strong>Crea filtro</strong>.",
+        "Seleziona <strong>Inoltra a</strong>, scegli <code>appsalarybeno@gmail.com</code> e fai clic su <strong>Crea filtro</strong>."
+      ],
+      outlookH: "2️⃣ Configurazione in Outlook",
+      outlook: [
+        "Apri <strong>Outlook</strong> e fai clic sull'icona dell'<strong>Ingranaggio (Impostazioni)</strong> in alto.",
+        "Seleziona <strong>Posta</strong> ← <strong>Regole</strong> ← fai clic su <strong>Aggiungi nuova regola</strong>.",
+        "Assegna un nome alla regola (es. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "In <strong>Aggiungi una condizione</strong>: seleziona <strong>L'oggetto include</strong> e aggiungi: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Fattura</span>, <span class='highlight'>Ricevuta</span>.",
+        "In <strong>Aggiungi un'azione</strong>: seleziona <strong>Inoltra a</strong> e inserisci: <code>appsalarybeno@gmail.com</code>.",
+        "Fai clic su <strong>Salva</strong>."
+      ],
+      back: "↩ Torna alla pagina precedente"
+    },
+    nl: {
+      pageTitle: "Handleiding voor automatisch doorsturen - Gmail & Outlook",
+      main: "📘 Instellingsgids voor automatisch doorsturen",
+      sub: "Een eenmalige instelling van 1 minuut — en elke factuur of bon die u ontvangt wordt automatisch in het systeem geïmporteerd!",
+      gmailH: "1️⃣ Instellen in Gmail",
+      gmail: [
+        "Open <strong>Gmail</strong> op uw computer en klik rechtsboven op het <strong>Tandwielpictogram (Instellingen)</strong> ← <strong>Alle instellingen bekijken</strong>.",
+        "Ga naar het tabblad <strong>Doorsturen en POP/IMAP</strong>.",
+        "Klik op <strong>Een doorstuuradres toevoegen</strong> en plak: <code>appsalarybeno@gmail.com</code> ← klik op <strong>Volgende</strong> ← <strong>Doorgaan</strong>.",
+        "<strong>Belangrijk:</strong> Het systeem stuurt een eenmalige verificatielink/-code naar de beheerder om de koppeling goed te keuren.",
+        "Keer na goedkeuring terug naar Gmail ← klik op <strong>Zoekopties weergeven</strong> in de bovenste zoekbalk.",
+        "Voer in het veld <strong>Bevat de woorden</strong> in: <span class='highlight'>Invoice OR Receipt OR Factuur OR Bon</span> ← klik op <strong>Filter maken</strong>.",
+        "Vink <strong>Doorsturen naar</strong> aan, selecteer <code>appsalarybeno@gmail.com</code> en klik op <strong>Filter maken</strong>."
+      ],
+      outlookH: "2️⃣ Instellen in Outlook",
+      outlook: [
+        "Open <strong>Outlook</strong> en klik bovenaan op het <strong>Tandwielpictogram (Instellingen)</strong>.",
+        "Selecteer <strong>E-mail</strong> ← <strong>Regels</strong> ← klik op <strong>Nieuwe regel toevoegen</strong>.",
+        "Geef de regel een naam (bijv. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Onder <strong>Een voorwaarde toevoegen</strong>: kies <strong>Onderwerp bevat</strong> en voeg toe: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Factuur</span>, <span class='highlight'>Bon</span>.",
+        "Onder <strong>Een actie toevoegen</strong>: kies <strong>Doorsturen naar</strong> en voer in: <code>appsalarybeno@gmail.com</code>.",
+        "Klik op <strong>Opslaan</strong>."
+      ],
+      back: "↩ Terug naar vorige pagina"
+    },
+    sv: {
+      pageTitle: "Guide för automatisk vidarebefordran - Gmail & Outlook",
+      main: "📘 Installationsguide för automatisk vidarebefordran",
+      sub: "En engångsinställning på 1 minut — och varje faktura eller kvitto du tar emot importeras automatiskt till systemet!",
+      gmailH: "1️⃣ Inställning i Gmail",
+      gmail: [
+        "Öppna <strong>Gmail</strong> på datorn och klicka på <strong>Kugghjulsikonen (Inställningar)</strong> ← <strong>Visa alla inställningar</strong>.",
+        "Gå till fliken <strong>Vidarebefordran och POP/IMAP</strong>.",
+        "Klicka på <strong>Lägg till en vidarebefordransadress</strong> och klistra in: <code>appsalarybeno@gmail.com</code> ← klicka på <strong>Nästa</strong> ← <strong>Fortsätt</strong>.",
+        "<strong>Viktigt:</strong> Systemet skickar en engångslänk/-kod för verifiering till administratören för godkännande.",
+        "När det har godkänts går du tillbaka till Gmail ← klicka på <strong>Visa sökalternativ</strong> i det övre sökfältet.",
+        "I fältet <strong>Innehåller orden</strong> skriver du: <span class='highlight'>Invoice OR Receipt OR Faktura OR Kvitto</span> ← klicka på <strong>Skapa filter</strong>.",
+        "Markera <strong>Vidarebefordra till</strong>, välj <code>appsalarybeno@gmail.com</code> och klicka på <strong>Skapa filter</strong>."
+      ],
+      outlookH: "2️⃣ Inställning i Outlook",
+      outlook: [
+        "Öppna <strong>Outlook</strong> och klicka på <strong>Kugghjulsikonen (Inställningar)</strong> längst upp.",
+        "Välj <strong>E-post</strong> ← <strong>Regler</strong> ← klicka på <strong>Lägg till ny regel</strong>.",
+        "Ge regeln ett namn (t.ex. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Under <strong>Lägg till ett villkor</strong>: välj <strong>Ämnet innehåller</strong> och lägg till: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Faktura</span>, <span class='highlight'>Kvitto</span>.",
+        "Under <strong>Lägg till en åtgärd</strong>: välj <strong>Vidarebefordra till</strong> och ange: <code>appsalarybeno@gmail.com</code>.",
+        "Klicka på <strong>Spara</strong>."
+      ],
+      back: "↩ Tillbaka till föregående sida"
+    },
+    tr: {
+      pageTitle: "Otomatik Yönlendirme Kılavuzu - Gmail ve Outlook",
+      main: "📘 Otomatik Yönlendirme Kurulum Kılavuzu",
+      sub: "Tek seferlik 1 dakikalık kurulum — ve aldığınız her fatura veya makbuz otomatik olarak sisteme aktarılır!",
+      gmailH: "1️⃣ Gmail'de Kurulum",
+      gmail: [
+        "Bilgisayarınızda <strong>Gmail</strong>'i açın ve sağ üstteki <strong>Dişli simgesine (Ayarlar)</strong> ← <strong>Tüm ayarları görüntüle</strong> seçeneğine tıklayın.",
+        "<strong>Yönlendirme ve POP/IMAP</strong> sekmesine gidin.",
+        "<strong>Yönlendirme adresi ekle</strong>'ye tıklayın ve yapıştırın: <code>appsalarybeno@gmail.com</code> ← <strong>Sonraki</strong> ← <strong>Devam et</strong>'e tıklayın.",
+        "<strong>Önemli:</strong> Sistem, bağlantıyı onaylamak için yöneticiye tek kullanımlık bir doğrulama bağlantısı/kodu gönderecektir.",
+        "Onaylandıktan sonra Gmail'e dönün ← üst arama çubuğundaki <strong>Arama seçeneklerini göster</strong> simgesine tıklayın.",
+        "<strong>Şu kelimeleri içerir</strong> alanına yazın: <span class='highlight'>Invoice OR Receipt OR Fatura OR Makbuz</span> ← <strong>Filtre oluştur</strong>'a tıklayın.",
+        "<strong>Şu adrese yönlendir</strong> kutusunu işaretleyin, <code>appsalarybeno@gmail.com</code> adresini seçin ve <strong>Filtre oluştur</strong>'a tıklayın."
+      ],
+      outlookH: "2️⃣ Outlook'ta Kurulum",
+      outlook: [
+        "<strong>Outlook</strong>'u açın ve üstteki <strong>Dişli simgesine (Ayarlar)</strong> tıklayın.",
+        "<strong>Posta</strong> ← <strong>Kurallar</strong>'ı seçin ← <strong>Yeni kural ekle</strong>'ye tıklayın.",
+        "Kurala bir ad verin (ör. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "<strong>Koşul ekle</strong> altında: <strong>Konu şunları içerir</strong>'i seçin ve şu kelimeleri ekleyin: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Fatura</span>, <span class='highlight'>Makbuz</span>.",
+        "<strong>Eylem ekle</strong> altında: <strong>Şuraya yönlendir</strong>'i seçin ve girin: <code>appsalarybeno@gmail.com</code>.",
+        "<strong>Kaydet</strong>'e tıklayın."
+      ],
+      back: "↩ Önceki sayfaya dön"
+    },
+    ko: {
+      pageTitle: "자동 전달 가이드 - Gmail 및 Outlook",
+      main: "📘 자동 전달 설정 가이드",
+      sub: "1분이면 끝나는 단 한 번의 설정으로 수신되는 모든 송장과 영수증이 시스템에 자동으로 등록됩니다!",
+      gmailH: "1️⃣ Gmail에서 설정",
+      gmail: [
+        "컴퓨터에서 <strong>Gmail</strong>을 열고 오른쪽 상단의 <strong>톱니바퀴 아이콘(설정)</strong> ← <strong>모든 설정 보기</strong>를 클릭합니다.",
+        "<strong>전달 및 POP/IMAP</strong> 탭으로 이동합니다.",
+        "<strong>전달 주소 추가</strong>를 클릭하고 <code>appsalarybeno@gmail.com</code>을 붙여넣은 후 <strong>다음</strong> ← <strong>계속</strong>을 클릭합니다.",
+        "<strong>중요:</strong> 연결을 승인하기 위해 관리자에게 일회용 확인 링크/코드가 전송됩니다.",
+        "승인 후 Gmail로 돌아가 상단 검색창의 <strong>검색 옵션 표시</strong> 아이콘을 클릭합니다.",
+        "<strong>포함하는 단어</strong> 입력란에 <span class='highlight'>Invoice OR Receipt OR 송장 OR 영수증</span>를 입력하고 <strong>필터 만들기</strong>를 클릭합니다.",
+        "<strong>다음 주소로 전달</strong>을 선택하고 <code>appsalarybeno@gmail.com</code>을 지정한 후 <strong>필터 만들기</strong>를 클릭합니다."
+      ],
+      outlookH: "2️⃣ Outlook에서 설정",
+      outlook: [
+        "<strong>Outlook</strong>을 열고 상단의 <strong>톱니바퀴 아이콘(설정)</strong>을 클릭합니다.",
+        "<strong>메일</strong> ← <strong>규칙</strong>을 선택하고 <strong>새 규칙 추가</strong>를 클릭합니다.",
+        "규칙 이름을 지정합니다(예: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "<strong>조건 추가</strong>에서 <strong>제목에 포함</strong>을 선택하고 <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>송장</span>, <span class='highlight'>영수증</span>를 추가합니다.",
+        "<strong>작업 추가</strong>에서 <strong>전달 대상</strong>을 선택하고 <code>appsalarybeno@gmail.com</code>을 입력합니다.",
+        "<strong>저장</strong>을 클릭합니다."
+      ],
+      back: "↩ 이전 페이지로 돌아가기"
+    },
+    pl: {
+      pageTitle: "Przewodnik automatycznego przekazywania - Gmail i Outlook",
+      main: "📘 Przewodnik konfiguracji automatycznego przekazywania",
+      sub: "Jednorazowa konfiguracja trwająca 1 minutę — a każda otrzymana faktura lub paragon zostanie automatycznie zaimportowana do systemu!",
+      gmailH: "1️⃣ Konfiguracja w Gmailu",
+      gmail: [
+        "Otwórz <strong>Gmaila</strong> na komputerze i kliknij ikonę <strong>koła zębatego (Ustawienia)</strong> ← <strong>Zobacz wszystkie ustawienia</strong>.",
+        "Przejdź do karty <strong>Przekazywanie i POP/IMAP</strong>.",
+        "Kliknij <strong>Dodaj adres do przekazywania dalej</strong> i wklej: <code>appsalarybeno@gmail.com</code> ← kliknij <strong>Dalej</strong> ← <strong>Kontynuuj</strong>.",
+        "<strong>Ważne:</strong> System wyśle jednorazowy link/kod weryfikacyjny do administratora w celu zatwierdzenia połączenia.",
+        "Po zatwierdzeniu wróć do Gmaila ← kliknij ikonę <strong>Pokaż opcje wyszukiwania</strong> w górnym pasku wyszukiwania.",
+        "W polu <strong>Zawiera słowa</strong> wpisz: <span class='highlight'>Invoice OR Receipt OR Faktura OR Paragon</span> ← kliknij <strong>Utwórz filtr</strong>.",
+        "Zaznacz <strong>Przekaż dalej na adres</strong>, wybierz <code>appsalarybeno@gmail.com</code> i kliknij <strong>Utwórz filtr</strong>."
+      ],
+      outlookH: "2️⃣ Konfiguracja w Outlooku",
+      outlook: [
+        "Otwórz <strong>Outlooka</strong> i kliknij ikonę <strong>koła zębatego (Ustawienia)</strong> u góry.",
+        "Wybierz <strong>Poczta</strong> ← <strong>Reguły</strong> ← kliknij <strong>Dodaj nową regułę</strong>.",
+        "Nadaj regule nazwę (np. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "W sekcji <strong>Dodaj warunek</strong>: wybierz <strong>Temat zawiera</strong> i dodaj słowa: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Faktura</span>, <span class='highlight'>Paragon</span>.",
+        "W sekcji <strong>Dodaj akcję</strong>: wybierz <strong>Przekaż dalej do</strong> i wpisz: <code>appsalarybeno@gmail.com</code>.",
+        "Kliknij <strong>Zapisz</strong>."
+      ],
+      back: "↩ Powrót do poprzedniej strony"
+    },
+    uk: {
+      pageTitle: "Інструкція з автопересилання - Gmail та Outlook",
+      main: "📘 Інструкція з налаштування автопересилання",
+      sub: "Одноразове налаштування за 1 хвилину — і кожен отриманий рахунок або чек автоматично потраплятиме в систему!",
+      gmailH: "1️⃣ Налаштування в Gmail",
+      gmail: [
+        "Відкрийте <strong>Gmail</strong> на комп'ютері та натисніть значок <strong>шестірні (Налаштування)</strong> ← <strong>Усі налаштування</strong>.",
+        "Перейдіть на вкладку <strong>Пересилання та POP/IMAP</strong>.",
+        "Натисніть <strong>Додати адресу пересилання</strong> та вставте: <code>appsalarybeno@gmail.com</code> ← натисніть <strong>Далі</strong> ← <strong>Продовжити</strong>.",
+        "<strong>Важливо:</strong> Система надішле одноразове посилання/код підтвердження адміністратору для схвалення підключення.",
+        "Після підтвердження поверніться до Gmail ← натисніть значок <strong>Показати параметри пошуку</strong> у верхньому рядку пошуку.",
+        "У полі <strong>Містить слова</strong> введіть: <span class='highlight'>Invoice OR Receipt OR Рахунок OR Чек</span> ← натисніть <strong>Створити фільтр</strong>.",
+        "Позначте <strong>Переслати на адресу</strong>, виберіть <code>appsalarybeno@gmail.com</code> і натисніть <strong>Створити фільтр</strong>."
+      ],
+      outlookH: "2️⃣ Налаштування в Outlook",
+      outlook: [
+        "Відкрийте <strong>Outlook</strong> і натисніть значок <strong>шестірні (Налаштування)</strong> угорі.",
+        "Виберіть <strong>Пошта</strong> ← <strong>Правила</strong> ← натисніть <strong>Додати нове правило</strong>.",
+        "Задайте назву правила (наприклад: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "У розділі <strong>Додати умову</strong>: виберіть <strong>Тема містить</strong> і додайте слова: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Рахунок</span>, <span class='highlight'>Чек</span>.",
+        "У розділі <strong>Додати дію</strong>: виберіть <strong>Переслати на</strong> та вкажіть: <code>appsalarybeno@gmail.com</code>.",
+        "Натисніть <strong>Зберегти</strong>."
+      ],
+      back: "↩ Повернутися на попередню сторінку"
+    },
+    fa: {
+      pageTitle: "راهنمای ارسال خودکار - Gmail و Outlook",
+      main: "📘 راهنمای تنظیم ارسال خودکار (Auto-Forward)",
+      sub: "یک تنظیم یک‌باره ۱ دقیقه‌ای — و هر فاکتور یا رسیدی که دریافت کنید به‌طور خودکار وارد سیستم می‌شود!",
+      gmailH: "1️⃣ تنظیم در Gmail",
+      gmail: [
+        "<strong>Gmail</strong> را در رایانه باز کنید و روی نماد <strong>چرخ‌دنده (تنظیمات / Settings)</strong> ← <strong>مشاهده همه تنظیمات (See all settings)</strong> کلیک کنید.",
+        "به زبانه <strong>ارسال و POP/IMAP (Forwarding and POP/IMAP)</strong> بروید.",
+        "روی <strong>افزودن نشانی ارسال (Add a forwarding address)</strong> کلیک کرده و وارد کنید: <code>appsalarybeno@gmail.com</code> ← روی <strong>بعدی</strong> ← <strong>ادامه</strong> کلیک کنید.",
+        "<strong>مهم:</strong> سیستم یک لینک/کد تأیید یک‌بارمصرف برای مدیر سیستم ارسال می‌کند تا اتصال تأیید شود.",
+        "پس از تأیید، به Gmail بازگردید ← روی نماد <strong>نمایش گزینه‌های جستجو</strong> در نوار جستجوی بالا کلیک کنید.",
+        "در کادر <strong>شامل کلمات (Has the words)</strong> بنویسید: <span class='highlight'>Invoice OR Receipt OR فاکتور OR رسید</span> ← روی <strong>ایجاد فیلتر</strong> کلیک کنید.",
+        "گزینه <strong>ارسال به (Forward it to)</strong> را تیک بزنید، <code>appsalarybeno@gmail.com</code> را انتخاب کنید و روی <strong>ایجاد فیلتر</strong> کلیک کنید."
+      ],
+      outlookH: "2️⃣ تنظیم در Outlook",
+      outlook: [
+        "<strong>Outlook</strong> را باز کنید و روی نماد <strong>چرخ‌دنده (تنظیمات / Settings)</strong> در بالا کلیک کنید.",
+        "<strong>ایمیل (Mail)</strong> ← <strong>قوانین (Rules)</strong> را انتخاب کرده و روی <strong>افزودن قانون جدید (Add new rule)</strong> کلیک کنید.",
+        "یک نام برای قانون انتخاب کنید (مثلاً: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "در بخش <strong>افزودن شرط</strong>: <strong>موضوع شامل (Subject includes)</strong> را انتخاب کرده و کلمات را اضافه کنید: <span class='highlight'>Invoice</span>، <span class='highlight'>Receipt</span>، <span class='highlight'>فاکتور</span>، <span class='highlight'>رسید</span>.",
+        "در بخش <strong>افزودن اقدام</strong>: <strong>ارسال به (Forward to)</strong> را انتخاب کرده و وارد کنید: <code>appsalarybeno@gmail.com</code>.",
+        "روی <strong>ذخیره (Save)</strong> کلیک کنید."
+      ],
+      back: "↩ بازگشت به صفحه قبل"
+    },
+    ro: {
+      pageTitle: "Ghid de redirecționare automată - Gmail și Outlook",
+      main: "📘 Ghid de configurare a redirecționării automate",
+      sub: "O configurare unică de 1 minut — și fiecare factură sau chitanță primită va fi importată automat în sistem!",
+      gmailH: "1️⃣ Configurare în Gmail",
+      gmail: [
+        "Deschideți <strong>Gmail</strong> pe computer și faceți clic pe pictograma <strong>Roată dințată (Setări)</strong> ← <strong>Vedeți toate setările</strong>.",
+        "Accesați fila <strong>Redirecționare și POP/IMAP</strong>.",
+        "Faceți clic pe <strong>Adăugați o adresă de redirecționare</strong> și lipiți: <code>appsalarybeno@gmail.com</code> ← faceți clic pe <strong>Înainte</strong> ← <strong>Continuați</strong>.",
+        "<strong>Important:</strong> Sistemul va trimite un link/cod de verificare unic administratorului pentru a aproba conexiunea.",
+        "După aprobare, reveniți în Gmail ← faceți clic pe pictograma <strong>Afișați opțiunile de căutare</strong> din bara de căutare de sus.",
+        "În câmpul <strong>Conține cuvintele</strong>, introduceți: <span class='highlight'>Invoice OR Receipt OR Factură OR Chitanță</span> ← faceți clic pe <strong>Creați un filtru</strong>.",
+        "Bifați <strong>Redirecționați către</strong>, selectați <code>appsalarybeno@gmail.com</code> și faceți clic pe <strong>Creați un filtru</strong>."
+      ],
+      outlookH: "2️⃣ Configurare în Outlook",
+      outlook: [
+        "Deschideți <strong>Outlook</strong> și faceți clic pe pictograma <strong>Roată dințată (Setări)</strong> în partea de sus.",
+        "Selectați <strong>E-mail</strong> ← <strong>Reguli</strong> ← faceți clic pe <strong>Adăugați o regulă nouă</strong>.",
+        "Dați un nume regulii (de ex.: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Sub <strong>Adăugați o condiție</strong>: selectați <strong>Subiectul include</strong> și adăugați cuvintele: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Factură</span>, <span class='highlight'>Chitanță</span>.",
+        "Sub <strong>Adăugați o acțiune</strong>: selectați <strong>Redirecționați către</strong> și introduceți: <code>appsalarybeno@gmail.com</code>.",
+        "Faceți clic pe <strong>Salvați</strong>."
+      ],
+      back: "↩ Înapoi la pagina anterioară"
+    },
+    cs: {
+      pageTitle: "Průvodce automatickým přeposíláním - Gmail a Outlook",
+      main: "📘 Průvodce nastavením automatického přeposílání",
+      sub: "Jednorázové nastavení na 1 minutu — a každá přijatá faktura nebo účtenka se automaticky naimportuje do systému!",
+      gmailH: "1️⃣ Nastavení v Gmailu",
+      gmail: [
+        "Otevřete <strong>Gmail</strong> na počítači a klikněte vpravo nahoře na ikonu <strong>Ozubeného kola (Nastavení)</strong> ← <strong>Zobrazit všechna nastavení</strong>.",
+        "Přejděte na kartu <strong>Přeposílání a protokol POP/IMAP</strong>.",
+        "Klikněte na <strong>Přidat adresu pro přeposílání</strong> a vložte: <code>appsalarybeno@gmail.com</code> ← klikněte na <strong>Další</strong> ← <strong>Pokračovat</strong>.",
+        "<strong>Důležité:</strong> Systém odešle jednorázový ověřovací odkaz/kód správci ke schválení připojení.",
+        "Po schválení se vraťte do Gmailu ← klikněte na ikonu <strong>Zobrazit možnosti vyhledávání</strong> v horním vyhledávacím poli.",
+        "Do pole <strong>Obsahuje slova</strong> zadejte: <span class='highlight'>Invoice OR Receipt OR Faktura OR Účtenka</span> ← klikněte na <strong>Vytvořit filtr</strong>.",
+        "Zaškrtněte <strong>Přeposlat na adresu</strong>, vyberte <code>appsalarybeno@gmail.com</code> a klikněte na <strong>Vytvořit filtr</strong>."
+      ],
+      outlookH: "2️⃣ Nastavení v Outlooku",
+      outlook: [
+        "Otevřete <strong>Outlook</strong> a klikněte nahoře na ikonu <strong>Ozubeného kola (Nastavení)</strong>.",
+        "Vyberte <strong>Pošta</strong> ← <strong>Pravidla</strong> ← klikněte na <strong>Přidat nové pravidlo</strong>.",
+        "Pojmenujte pravidlo (např. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "V části <strong>Přidat podmínku</strong>: vyberte <strong>Předmět obsahuje</strong> a přidejte slova: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Faktura</span>, <span class='highlight'>Účtenka</span>.",
+        "V části <strong>Přidat akci</strong>: vyberte <strong>Přeposlat na</strong> a zadejte: <code>appsalarybeno@gmail.com</code>.",
+        "Klikněte na <strong>Uložit</strong>."
+      ],
+      back: "↩ Zpět na předchozí stránku"
+    },
+    el: {
+      pageTitle: "Οδηγός αυτόματης προώθησης - Gmail & Outlook",
+      main: "📘 Οδηγός ρύθμισης αυτόματης προώθησης",
+      sub: "Μια εφάπαξ ρύθμιση 1 λεπτού — και κάθε τιμολόγιο ή απόδειξη που λαμβάνετε θα εισάγεται αυτόματα στο σύστημα!",
+      gmailH: "1️⃣ Ρύθμιση στο Gmail",
+      gmail: [
+        "Ανοίξτε το <strong>Gmail</strong> στον υπολογιστή σας και κάντε κλικ στο εικονίδιο <strong>Γρανάζι (Ρυθμίσεις)</strong> ← <strong>Προβολή όλων των ρυθμίσεων</strong>.",
+        "Μεταβείτε στην καρτέλα <strong>Προώθηση και POP/IMAP</strong>.",
+        "Κάντε κλικ στην επιλογή <strong>Προσθήκη διεύθυνσης προώθησης</strong> και επικολλήστε: <code>appsalarybeno@gmail.com</code> ← κάντε κλικ στο <strong>Επόμενο</strong> ← <strong>Συνέχεια</strong>.",
+        "<strong>Σημαντικό:</strong> Το σύστημα θα στείλει έναν εφάπαξ σύνδεσμο/κωδικό επαλήθευσης στον διαχειριστή για έγκριση.",
+        "Μετά την έγκριση, επιστρέψτε στο Gmail ← κάντε κλικ στο εικονίδιο <strong>Εμφάνιση επιλογών αναζήτησης</strong> στη γραμμή αναζήτησης.",
+        "Στο πεδίο <strong>Περιέχει τις λέξεις</strong> πληκτρολογήστε: <span class='highlight'>Invoice OR Receipt OR Τιμολόγιο OR Απόδειξη</span> ← κάντε κλικ στο <strong>Δημιουργία φίλτρου</strong>.",
+        "Επιλέξτε <strong>Προώθηση σε</strong>, διαλέξτε το <code>appsalarybeno@gmail.com</code> και κάντε κλικ στο <strong>Δημιουργία φίλτρου</strong>."
+      ],
+      outlookH: "2️⃣ Ρύθμιση στο Outlook",
+      outlook: [
+        "Ανοίξτε το <strong>Outlook</strong> και κάντε κλικ στο εικονίδιο <strong>Γρανάζι (Ρυθμίσεις)</strong> επάνω.",
+        "Επιλέξτε <strong>Αλληλογραφία</strong> ← <strong>Κανόνες</strong> ← κάντε κλικ στην επιλογή <strong>Προσθήκη νέου κανόνα</strong>.",
+        "Δώστε ένα όνομα στον κανόνα (π.χ. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Στην ενότητα <strong>Προσθήκη συνθήκης</strong>: επιλέξτε <strong>Το θέμα περιλαμβάνει</strong> και προσθέστε τις λέξεις: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Τιμολόγιο</span>, <span class='highlight'>Απόδειξη</span>.",
+        "Στην ενότητα <strong>Προσθήκη ενέργειας</strong>: επιλέξτε <strong>Προώθηση σε</strong> και εισαγάγετε: <code>appsalarybeno@gmail.com</code>.",
+        "Κάντε κλικ στην επιλογή <strong>Αποθήκευση</strong>."
+      ],
+      back: "↩ Επιστροφή στην προηγούμενη σελίδα"
+    },
+    th: {
+      pageTitle: "คู่มือการส่งต่ออัตโนมัติ - Gmail & Outlook",
+      main: "📘 คู่มือการตั้งค่าการส่งต่ออัตโนมัติ",
+      sub: "ตั้งค่าเพียงครั้งเดียวใช้เวลา 1 นาที — แล้วใบแจ้งหนี้หรือใบเสร็จทุกใบที่คุณได้รับจะถูกนำเข้าสู่ระบบโดยอัตโนมัติ!",
+      gmailH: "1️⃣ การตั้งค่าใน Gmail",
+      gmail: [
+        "เปิด <strong>Gmail</strong> บนคอมพิวเตอร์และคลิกที่ไอคอน <strong>รูปเฟือง (การตั้งค่า)</strong> ← <strong>ดูการตั้งค่าทั้งหมด</strong>",
+        "ไปที่แท็บ <strong>การส่งต่อและ POP/IMAP</strong>",
+        "คลิก <strong>เพิ่มที่อยู่สำหรับส่งต่อ</strong> แล้ววาง: <code>appsalarybeno@gmail.com</code> ← คลิก <strong>ถัดไป</strong> ← <strong>ดำเนินการต่อ</strong>",
+        "<strong>สำคัญ:</strong> ระบบจะส่งลิงก์/รหัสยืนยันแบบใช้ครั้งเดียวไปยังผู้ดูแลระบบเพื่ออนุมัติการเชื่อมต่อ",
+        "เมื่อได้รับการอนุมัติแล้ว ให้กลับไปที่ Gmail ← คลิกไอคอน <strong>แสดงตัวเลือกการค้นหา</strong> ในแถบค้นหาด้านบน",
+        "ในช่อง <strong>มีคำว่า</strong> ให้พิมพ์: <span class='highlight'>Invoice OR Receipt OR ใบแจ้งหนี้ OR ใบเสร็จ</span> ← คลิก <strong>สร้างตัวกรอง</strong>",
+        "ติ๊กเลือก <strong>ส่งต่อให้</strong> เลือก <code>appsalarybeno@gmail.com</code> แล้วคลิก <strong>สร้างตัวกรอง</strong>"
+      ],
+      outlookH: "2️⃣ การตั้งค่าใน Outlook",
+      outlook: [
+        "เปิด <strong>Outlook</strong> และคลิกที่ไอคอน <strong>รูปเฟือง (การตั้งค่า)</strong> ด้านบน",
+        "เลือก <strong>จดหมาย</strong> ← <strong>กฎ</strong> ← คลิก <strong>เพิ่มกฎใหม่</strong>",
+        "ตั้งชื่อกฎ (เช่น <span class='highlight'>QuickBill Auto Forward</span>)",
+        "ภายใต้ <strong>เพิ่มเงื่อนไข</strong>: เลือก <strong>หัวเรื่องประกอบด้วย</strong> และเพิ่มคำว่า: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>ใบแจ้งหนี้</span>, <span class='highlight'>ใบเสร็จ</span>",
+        "ภายใต้ <strong>เพิ่มการดำเนินการ</strong>: เลือก <strong>ส่งต่อให้</strong> และป้อน: <code>appsalarybeno@gmail.com</code>",
+        "คลิก <strong>บันทึก</strong>"
+      ],
+      back: "↩ กลับไปยังหน้าก่อนหน้า"
+    },
+    vi: {
+      pageTitle: "Hướng dẫn tự động chuyển tiếp - Gmail & Outlook",
+      main: "📘 Hướng dẫn thiết lập tự động chuyển tiếp",
+      sub: "Thiết lập một lần chỉ mất 1 phút — và mọi hóa đơn hoặc biên lai bạn nhận được sẽ tự động nhập vào hệ thống!",
+      gmailH: "1️⃣ Thiết lập trong Gmail",
+      gmail: [
+        "Mở <strong>Gmail</strong> trên máy tính và nhấp vào biểu tượng <strong>Bánh răng (Cài đặt)</strong> ← <strong>Xem tất cả chế độ cài đặt</strong>.",
+        "Chuyển sang tab <strong>Chuyển tiếp và POP/IMAP</strong>.",
+        "Nhấp vào <strong>Thêm địa chỉ chuyển tiếp</strong> và dán: <code>appsalarybeno@gmail.com</code> ← nhấp <strong>Tiếp theo</strong> ← <strong>Tiếp tục</strong>.",
+        "<strong>Quan trọng:</strong> Hệ thống sẽ gửi một liên kết/mã xác minh dùng một lần cho quản trị viên để phê duyệt kết nối.",
+        "Sau khi được phê duyệt, hãy quay lại Gmail ← nhấp vào biểu tượng <strong>Hiển thị tùy chọn tìm kiếm</strong> trên thanh tìm kiếm.",
+        "Trong ô <strong>Có các từ</strong>, nhập: <span class='highlight'>Invoice OR Receipt OR Hóa đơn OR Biên lai</span> ← nhấp <strong>Tạo bộ lọc</strong>.",
+        "Đánh dấu <strong>Chuyển tiếp đến</strong>, chọn <code>appsalarybeno@gmail.com</code> và nhấp <strong>Tạo bộ lọc</strong>."
+      ],
+      outlookH: "2️⃣ Thiết lập trong Outlook",
+      outlook: [
+        "Mở <strong>Outlook</strong> và nhấp vào biểu tượng <strong>Bánh răng (Cài đặt)</strong> ở trên cùng.",
+        "Chọn <strong>Thư</strong> ← <strong>Quy tắc</strong> ← nhấp vào <strong>Thêm quy tắc mới</strong>.",
+        "Đặt tên cho quy tắc (ví dụ: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Dưới mục <strong>Thêm điều kiện</strong>: chọn <strong>Chủ đề bao gồm</strong> và thêm các từ: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Hóa đơn</span>, <span class='highlight'>Biên lai</span>.",
+        "Dưới mục <strong>Thêm hành động</strong>: chọn <strong>Chuyển tiếp đến</strong> và nhập: <code>appsalarybeno@gmail.com</code>.",
+        "Nhấp vào <strong>Lưu</strong>."
+      ],
+      back: "↩ Quay lại trang trước"
+    },
+    bn: {
+      pageTitle: "অটো-ফরওয়ার্ড গাইড - Gmail এবং Outlook",
+      main: "📘 অটো-ফরওয়ার্ড সেটআপ গাইড",
+      sub: "মাত্র ১ মিনিটের একবারের সেটআপ — এবং আপনার প্রাপ্ত প্রতিটি চালান বা রসিদ স্বয়ংক্রিয়ভাবে সিস্টেমে যুক্ত হবে!",
+      gmailH: "1️⃣ Gmail-এ সেটআপ",
+      gmail: [
+        "কম্পিউটারে <strong>Gmail</strong> খুলুন এবং উপরে ডানদিকে <strong>গিয়ার আইকন (Settings)</strong> ← <strong>See all settings</strong>-এ ক্লিক করুন।",
+        "<strong>Forwarding and POP/IMAP</strong> ট্যাবে যান।",
+        "<strong>Add a forwarding address</strong>-এ ক্লিক করুন এবং পেস্ট করুন: <code>appsalarybeno@gmail.com</code> ← <strong>Next</strong> ← <strong>Proceed</strong>-এ ক্লিক করুন।",
+        "<strong>গুরুত্বপূর্ণ:</strong> সংযোগটি অনুমোদন করার জন্য সিস্টেম অ্যাডমিনিস্ট্রেটরের কাছে একবারের যাচাইকরণ লিংক/কোড পাঠাবে।",
+        "অনুমোদনের পর Gmail-এ ফিরে যান ← উপরের সার্চ বারে <strong>Show search options</strong> ফিল্টার আইকনে ক্লিক করুন।",
+        "<strong>Has the words</strong> ঘরে লিখুন: <span class='highlight'>Invoice OR Receipt OR চালান OR রসিদ</span> ← <strong>Create filter</strong>-এ ক্লিক করুন।",
+        "<strong>Forward it to</strong>-তে টিক দিন, <code>appsalarybeno@gmail.com</code> নির্বাচন করুন এবং <strong>Create filter</strong>-এ ক্লিক করুন।"
+      ],
+      outlookH: "2️⃣ Outlook-এ সেটআপ",
+      outlook: [
+        "<strong>Outlook</strong> খুলুন এবং উপরে <strong>গিয়ার আইকন (Settings)</strong>-এ ক্লিক করুন।",
+        "<strong>Mail</strong> ← <strong>Rules</strong> নির্বাচন করুন ← <strong>Add new rule</strong>-এ ক্লিক করুন।",
+        "নিয়মটির একটি নাম দিন (যেমন: <span class='highlight'>QuickBill Auto Forward</span>)।",
+        "<strong>Add a condition</strong>-এর অধীনে: <strong>Subject includes</strong> নির্বাচন করুন এবং শব্দগুলো যোগ করুন: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>চালান</span>, <span class='highlight'>রসিদ</span>।",
+        "<strong>Add an action</strong>-এর অধীনে: <strong>Forward to</strong> নির্বাচন করুন এবং লিখুন: <code>appsalarybeno@gmail.com</code>।",
+        "<strong>Save</strong>-এ ক্লিক করুন।"
+      ],
+      back: "↩ আগের পৃষ্ঠায় ফিরে যান"
+    },
+    id: {
+      pageTitle: "Panduan Teruskan Otomatis - Gmail & Outlook",
+      main: "📘 Panduan Pengaturan Teruskan Otomatis",
+      sub: "Pengaturan satu kali selama 1 menit — dan setiap faktur atau kwitansi yang Anda terima akan otomatis masuk ke sistem!",
+      gmailH: "1️⃣ Pengaturan di Gmail",
+      gmail: [
+        "Buka <strong>Gmail</strong> di komputer Anda dan klik ikon <strong>Roda Gigi (Setelan)</strong> ← <strong>Lihat semua setelan</strong>.",
+        "Buka tab <strong>Penerusan dan POP/IMAP</strong>.",
+        "Klik <strong>Tambahkan alamat penerusan</strong> dan tempel: <code>appsalarybeno@gmail.com</code> ← klik <strong>Berikutnya</strong> ← <strong>Lanjutkan</strong>.",
+        "<strong>Penting:</strong> Sistem akan mengirimkan tautan/kode verifikasi satu kali kepada administrator untuk menyetujui koneksi.",
+        "Setelah disetujui, kembali ke Gmail ← klik ikon <strong>Tampilkan opsi penelusuran</strong> di bilah penelusuran atas.",
+        "Pada kolom <strong>Berisi kata</strong>, masukkan: <span class='highlight'>Invoice OR Receipt OR Faktur OR Kwitansi</span> ← klik <strong>Buat filter</strong>.",
+        "Centang <strong>Teruskan ke</strong>, pilih <code>appsalarybeno@gmail.com</code>, lalu klik <strong>Buat filter</strong>."
+      ],
+      outlookH: "2️⃣ Pengaturan di Outlook",
+      outlook: [
+        "Buka <strong>Outlook</strong> dan klik ikon <strong>Roda Gigi (Pengaturan)</strong> di bagian atas.",
+        "Pilih <strong>Email</strong> ← <strong>Aturan</strong> ← klik <strong>Tambahkan aturan baru</strong>.",
+        "Beri nama aturan tersebut (misalnya: <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Di bawah <strong>Tambahkan kondisi</strong>: pilih <strong>Subjek menyertakan</strong> dan tambahkan kata: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Faktur</span>, <span class='highlight'>Kwitansi</span>.",
+        "Di bawah <strong>Tambahkan tindakan</strong>: pilih <strong>Teruskan ke</strong> dan masukkan: <code>appsalarybeno@gmail.com</code>.",
+        "Klik <strong>Simpan</strong>."
+      ],
+      back: "↩ Kembali ke Halaman Sebelumnya"
+    },
+    ms: {
+      pageTitle: "Panduan Majukan Automatik - Gmail & Outlook",
+      main: "📘 Panduan Persediaan Majukan Automatik",
+      sub: "Persediaan sekali sahaja selama 1 minit — dan setiap invois atau resit yang anda terima akan diimport secara automatik ke dalam sistem!",
+      gmailH: "1️⃣ Persediaan dalam Gmail",
+      gmail: [
+        "Buka <strong>Gmail</strong> pada komputer anda dan klik ikon <strong>Gear (Tetapan)</strong> ← <strong>Lihat semua tetapan</strong>.",
+        "Pergi ke tab <strong>Pemajuan dan POP/IMAP</strong>.",
+        "Klik <strong>Tambah alamat pemajuan</strong> dan tampal: <code>appsalarybeno@gmail.com</code> ← klik <strong>Seterusnya</strong> ← <strong>Teruskan</strong>.",
+        "<strong>Penting:</strong> Sistem akan menghantar pautan/kod pengesahan sekali sahaja kepada pentadbir untuk meluluskan sambungan.",
+        "Setelah diluluskan, kembali ke Gmail ← klik ikon <strong>Tunjukkan pilihan carian</strong> dalam bar carian atas.",
+        "Dalam medan <strong>Mempunyai perkataan</strong>, masukkan: <span class='highlight'>Invoice OR Receipt OR Invois OR Resit</span> ← klik <strong>Buat penapis</strong>.",
+        "Tandakan <strong>Majukan kepada</strong>, pilih <code>appsalarybeno@gmail.com</code> dan klik <strong>Buat penapis</strong>."
+      ],
+      outlookH: "2️⃣ Persediaan dalam Outlook",
+      outlook: [
+        "Buka <strong>Outlook</strong> dan klik ikon <strong>Gear (Tetapan)</strong> di bahagian atas.",
+        "Pilih <strong>Mel</strong> ← <strong>Peraturan</strong> ← klik <strong>Tambah peraturan baharu</strong>.",
+        "Berikan nama kepada peraturan (cth. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Di bawah <strong>Tambah syarat</strong>: pilih <strong>Subjek mengandungi</strong> dan tambah perkataan: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Invois</span>, <span class='highlight'>Resit</span>.",
+        "Di bawah <strong>Tambah tindakan</strong>: pilih <strong>Majukan kepada</strong> dan masukkan: <code>appsalarybeno@gmail.com</code>.",
+        "Klik <strong>Simpan</strong>."
+      ],
+      back: "↩ Kembali ke Halaman Sebelumnya"
+    },
+    tl: {
+      pageTitle: "Gabay sa Auto-Forward - Gmail at Outlook",
+      main: "📘 Gabay sa Pag-set up ng Auto-Forward",
+      sub: "Isang beses na 1-minutong pag-set up — at bawat invoice o resibo na matatanggap mo ay awtomatikong papasok sa sistema!",
+      gmailH: "1️⃣ Pag-set up sa Gmail",
+      gmail: [
+        "Buksan ang <strong>Gmail</strong> sa iyong computer at i-click ang <strong>Gear icon (Settings)</strong> ← <strong>See all settings</strong>.",
+        "Pumunta sa tab na <strong>Forwarding and POP/IMAP</strong>.",
+        "I-click ang <strong>Add a forwarding address</strong> at i-paste ang: <code>appsalarybeno@gmail.com</code> ← i-click ang <strong>Next</strong> ← <strong>Proceed</strong>.",
+        "<strong>Mahalaga:</strong> Magpapadala ang sistema ng isang beses na verification link/code sa administrator upang aprubahan ang koneksyon.",
+        "Kapag naaprubahan na, bumalik sa Gmail ← i-click ang <strong>Show search options</strong> icon sa itaas na search bar.",
+        "Sa field na <strong>Has the words</strong>, ilagay ang: <span class='highlight'>Invoice OR Receipt OR Resibo</span> ← i-click ang <strong>Create filter</strong>.",
+        "Lagyan ng tsek ang <strong>Forward it to</strong>, piliin ang <code>appsalarybeno@gmail.com</code>, at i-click ang <strong>Create filter</strong>."
+      ],
+      outlookH: "2️⃣ Pag-set up sa Outlook",
+      outlook: [
+        "Buksan ang <strong>Outlook</strong> at i-click ang <strong>Gear icon (Settings)</strong> sa itaas.",
+        "Piliin ang <strong>Mail</strong> ← <strong>Rules</strong> ← i-click ang <strong>Add new rule</strong>.",
+        "Bigyan ng pangalan ang rule (hal. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Sa ilalim ng <strong>Add a condition</strong>: piliin ang <strong>Subject includes</strong> at idagdag ang: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Resibo</span>.",
+        "Sa ilalim ng <strong>Add an action</strong>: piliin ang <strong>Forward to</strong> at ilagay ang: <code>appsalarybeno@gmail.com</code>.",
+        "I-click ang <strong>Save</strong>."
+      ],
+      back: "↩ Bumalik sa Nakaraang Pahina"
+    },
+    hu: {
+      pageTitle: "Automatikus továbbítási útmutató - Gmail és Outlook",
+      main: "📘 Automatikus továbbítás beállítási útmutató",
+      sub: "Egyszeri, 1 perces beállítás — és minden beérkező számla vagy nyugta automatikusan bekerül a rendszerbe!",
+      gmailH: "1️⃣ Beállítás a Gmailben",
+      gmail: [
+        "Nyissa meg a <strong>Gmailt</strong> a számítógépén, és kattintson a jobb felső sarokban lévő <strong>Fogaskerék ikonra (Beállítások)</strong> ← <strong>Az összes beállítás megtekintése</strong>.",
+        "Lépjen a <strong>Továbbítás és POP/IMAP</strong> fülre.",
+        "Kattintson a <strong>Továbbítási cím hozzáadása</strong> gombra, és illessze be: <code>appsalarybeno@gmail.com</code> ← kattintson a <strong>Tovább</strong> ← <strong>Folytatás</strong> gombra.",
+        "<strong>Fontos:</strong> A rendszer egyszeri megerősítő linket/kódot küld az adminisztrátornak a kapcsolat jóváhagyásához.",
+        "Jóváhagyás után térjen vissza a Gmailbe ← kattintson a felső keresősávban a <strong>Keresési beállítások megjelenítése</strong> ikonra.",
+        "A <strong>Tartalmazza a következő szavakat</strong> mezőbe írja be: <span class='highlight'>Invoice OR Receipt OR Számla OR Nyugta</span> ← kattintson a <strong>Szűrő létrehozása</strong> gombra.",
+        "Jelölje be a <strong>Továbbítás ide</strong> opciót, válassza ki az <code>appsalarybeno@gmail.com</code> címet, majd kattintson a <strong>Szűrő létrehozása</strong> gombra."
+      ],
+      outlookH: "2️⃣ Beállítás az Outlookban",
+      outlook: [
+        "Nyissa meg az <strong>Outlookot</strong>, és kattintson felül a <strong>Fogaskerék ikonra (Beállítások)</strong>.",
+        "Válassza a <strong>Posta</strong> ← <strong>Szabályok</strong> menüpontot ← kattintson az <strong>Új szabály hozzáadása</strong> gombra.",
+        "Adjon nevet a szabálynak (pl. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "A <strong>Feltétel hozzáadása</strong> alatt: válassza a <strong>Tárgy tartalmazza</strong> lehetőséget, és adja hozzá: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Számla</span>, <span class='highlight'>Nyugta</span>.",
+        "A <strong>Művelet hozzáadása</strong> alatt: válassza a <strong>Továbbítás ide</strong> lehetőséget, és írja be: <code>appsalarybeno@gmail.com</code>.",
+        "Kattintson a <strong>Mentés</strong> gombra."
+      ],
+      back: "↩ Vissza az előző oldalra"
+    },
+    bg: {
+      pageTitle: "Ръководство за автоматично препращане - Gmail и Outlook",
+      main: "📘 Ръководство за настройка на автоматично препращане",
+      sub: "Еднократна настройка за 1 минута — и всяка получена фактура или разписка ще се импортира автоматично в системата!",
+      gmailH: "1️⃣ Настройка в Gmail",
+      gmail: [
+        "Отворете <strong>Gmail</strong> на компютъра си и щракнете върху иконата <strong>Зъбно колело (Настройки)</strong> ← <strong>Преглед на всички настройки</strong>.",
+        "Отидете в раздела <strong>Препращане и POP/IMAP</strong>.",
+        "Щракнете върху <strong>Добавяне на адрес за препращане</strong> и поставете: <code>appsalarybeno@gmail.com</code> ← щракнете върху <strong>Напред</strong> ← <strong>Продължаване</strong>.",
+        "<strong>Важно:</strong> Системата ще изпрати еднократна връзка/код за потвърждение до администратора за одобрение.",
+        "След одобрение се върнете в Gmail ← щракнете върху иконата <strong>Показване на опциите за търсене</strong> в горната лента.",
+        "В полето <strong>Съдържа думите</strong> въведете: <span class='highlight'>Invoice OR Receipt OR Фактура OR Разписка</span> ← щракнете върху <strong>Създаване на филтър</strong>.",
+        "Поставете отметка на <strong>Препращане до</strong>, изберете <code>appsalarybeno@gmail.com</code> и щракнете върху <strong>Създаване на филтър</strong>."
+      ],
+      outlookH: "2️⃣ Настройка в Outlook",
+      outlook: [
+        "Отворете <strong>Outlook</strong> и щракнете върху иконата <strong>Зъбно колело (Настройки)</strong> отгоре.",
+        "Изберете <strong>Поща</strong> ← <strong>Правила</strong> ← щракнете върху <strong>Добавяне на ново правило</strong>.",
+        "Дайте име на правилото (напр. <span class='highlight'>QuickBill Auto Forward</span>).",
+        "Под <strong>Добавяне на условие</strong>: изберете <strong>Темата включва</strong> и добавете думите: <span class='highlight'>Invoice</span>, <span class='highlight'>Receipt</span>, <span class='highlight'>Фактура</span>, <span class='highlight'>Разписка</span>.",
+        "Под <strong>Добавяне на действие</strong>: изберете <strong>Препращане до</strong> и въведете: <code>appsalarybeno@gmail.com</code>.",
+        "Щракнете върху <strong>Запазване</strong>."
+      ],
+      back: "↩ Назад към предишната страница"
+    }
+  };
+
+  const t = GUIDE_DICT[activeLang] || GUIDE_DICT.en;
+  const isRtl = RTL_LANGS.includes(activeLang);
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.documentElement.lang = activeLang;
+    document.documentElement.dir = isRtl ? "rtl" : "ltr";
+    document.body.style.direction = isRtl ? "rtl" : "ltr";
+    document.body.style.textAlign = isRtl ? "right" : "left";
+
+    document.title = t.pageTitle;
+
+    const mainEl = document.getElementById("mainHeading");
+    const subEl = document.getElementById("subHeading");
+    const gmailHEl = document.getElementById("gmailHeading");
+    const gmailListEl = document.getElementById("gmailSteps");
+    const outlookHEl = document.getElementById("outlookHeading");
+    const outlookListEl = document.getElementById("outlookSteps");
+    const backBtnEl = document.getElementById("backBtn");
+
+    if (mainEl) mainEl.textContent = t.main;
+    if (subEl) subEl.textContent = t.sub;
+    if (gmailHEl) gmailHEl.textContent = t.gmailH;
+    if (gmailListEl && Array.isArray(t.gmail)) {
+      gmailListEl.innerHTML = t.gmail.map(step => `<li>${step}</li>`).join("");
+    }
+    if (outlookHEl) outlookHEl.textContent = t.outlookH;
+    if (outlookListEl && Array.isArray(t.outlook)) {
+      outlookListEl.innerHTML = t.outlook.map(step => `<li>${step}</li>`).join("");
+    }
+    if (backBtnEl) backBtnEl.textContent = t.back;
+  });
+})();
+</script>
+
+<!-- Translate language -->
+<script src="/static/lang.js"></script>
+<script>
+    const lang = localStorage.getItem("lang") || "he";
+    if (typeof loadLanguage === "function") {
+        loadLanguage(lang);
+    }
+</script>
+
+    <!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>
+
