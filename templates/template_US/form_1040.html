@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRS Form 1040 — U.S. Individual Income Tax Return</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; color: #0f172a; }
+        .topbar { background: #0f172a; color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1050px; margin: 28px auto; padding: 0 18px; }
+        .form-sheet { background: #fff; border: 2px solid #1e293b; border-radius: 6px; padding: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+        .irs-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #0f172a; padding-bottom: 14px; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+        .irs-title h1 { margin: 0; font-size: 26px; letter-spacing: -0.5px; }
+        .irs-title span { font-size: 13px; color: #475569; font-weight: 600; }
+        .year-box { border: 2px solid #0f172a; padding: 8px 18px; font-size: 24px; font-weight: 800; background: #f8fafc; }
+        .section-title { background: #1e3a8a; color: #fff; padding: 8px 14px; font-weight: 700; font-size: 14px; border-radius: 4px; margin: 22px 0 14px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        .field { display: flex; flex-direction: column; }
+        .field label { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+        .field input, .field select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 15px; }
+        .field input:focus, .field select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+        .line-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; gap: 12px; flex-wrap: wrap; }
+        .line-num { background: #e2e8f0; color: #0f172a; font-weight: 700; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
+        .line-row input { width: 170px; text-align: right; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 15px; }
+        .actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-primary { background: #1d4ed8; color: #fff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-primary:hover { background: #1e40af; }
+        .btn-print { background: #0f172a; color: #fff; border: none; padding: 12px 20px; font-size: 15px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+        .summary-box { margin-top: 28px; background: #f8fafc; border: 2px solid #2563eb; border-radius: 8px; padding: 22px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .stat { background: #fff; padding: 14px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .stat small { color: #64748b; display: block; font-size: 12px; font-weight: 600; }
+        .stat strong { font-size: 20px; color: #0f172a; }
+        .outcome-refund { background: #dcfce7; border: 2px solid #16a34a; color: #14532d; padding: 16px; border-radius: 6px; font-size: 18px; font-weight: 700; }
+        .outcome-owed { background: #fee2e2; border: 2px solid #dc2626; color: #7f1d1d; padding: 16px; border-radius: 6px; font-size: 18px; font-weight: 700; }
+        @media print {
+            .topbar, .actions { display: none !important; }
+            body { background: #fff; }
+            .form-sheet { box-shadow: none; border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div><strong>🇺🇸 IRS Form 1040</strong> — U.S. Individual Income Tax Return</div>
+        <a href="/us">← Back to US Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="form-sheet">
+            <div class="irs-header">
+                <div class="irs-title">
+                    <span>Department of the Treasury — Internal Revenue Service</span>
+                    <h1>Form 1040 &nbsp; U.S. Individual Income Tax Return</h1>
+                </div>
+                <div class="year-box">{{ request.values.get('tax_year') or company.tax_year }}</div>
+            </div>
+
+            <form method="POST" action="/us/form-1040">
+                <input type="hidden" name="employee_id" value="{{ selected_employee_id }}">
+                <input type="hidden" name="tax_year" value="{{ request.values.get('tax_year') or company.tax_year }}">
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; padding: 10px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px;">
+                    <div style="flex: 2; min-width: 220px;">
+                        <label style="font-weight: bold; display: block; margin-bottom: 4px; color: #1e3a8a;">Select Employee / Taxpayer:</label>
+                        <select id="employee_select_1040" onchange="if(this.value) { window.location.href='/us/form-1040?employee_id=' + this.value + '&tax_year=' + document.getElementById('tax_year_select_1040').value; } else { window.location.href='/us/form-1040?clear=1'; }" style="width: 100%; padding: 6px; font-weight: bold;">
+                            <option value="" {% if not selected_employee_id %}selected{% endif %}>-- Select Employee --</option>
+                            {% for emp in employees %}
+                                {% set eid = (emp.local_id or emp.id)|string %}
+                                <option value="{{ eid }}" {% if eid == selected_employee_id|string %}selected{% endif %}>
+                                    {{ emp.employee_name }} {% if emp.id_number %}(SSN: {{ emp.id_number }}){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div style="flex: 1; min-width: 120px;">
+                        <label style="font-weight: bold; display: block; margin-bottom: 4px; color: #1e3a8a;">Tax Year:</label>
+                        <select id="tax_year_select_1040" onchange="window.location.href='/us/form-1040?employee_id=' + document.getElementById('employee_select_1040').value + '&tax_year=' + this.value;" style="width: 100%; padding: 6px; font-weight: bold;">
+                            {% for yr in ['2024', '2025', '2026', '2027'] %}
+                                <option value="{{ yr }}" {% if yr == (request.values.get('tax_year') or company.tax_year|string) %}selected{% endif %}>{{ yr }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <a href="/us/form-1040?clear=1" style="display: inline-block; padding: 7px 14px; background: #e2e8f0; color: #0f172a; text-decoration: none; border-radius: 6px; font-weight: 700; white-space: nowrap;">
+                            ↺ Clear All
+                        </a>
+                    </div>
+                </div>
+
+                <div class="section-title">Filing Status &amp; Taxpayer Information</div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label>Filing Status</label>
+                        <select name="filing_status">
+                            <option value="single" {% if inputs.get('filing_status') == 'single' %}selected{% endif %}>Single (Std. Deduction: ${{ "{:,.0f}".format(std_deductions['single']) }})</option>
+                            <option value="married_joint" {% if inputs.get('filing_status') == 'married_joint' %}selected{% endif %}>Married Filing Jointly (Std. Deduction: ${{ "{:,.0f}".format(std_deductions['married_joint']) }})</option>
+                            <option value="married_separate" {% if inputs.get('filing_status') == 'married_separate' %}selected{% endif %}>Married Filing Separately (Std. Deduction: ${{ "{:,.0f}".format(std_deductions['married_separate']) }})</option>
+                            <option value="head_of_household" {% if inputs.get('filing_status') == 'head_of_household' %}selected{% endif %}>Head of Household (Std. Deduction: ${{ "{:,.0f}".format(std_deductions['head_of_household']) }})</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Taxpayer / Preparer Entity</label>
+                        <input type="text" value="{{ company.name }} (EIN: {{ company.ein }})" readonly style="background:#f8fafc;">
+                    </div>
+                </div>
+
+                <div class="section-title">Income (Lines 1 – 9)</div>
+                <div class="line-row">
+                    <div><span class="line-num">1a</span> Total amount from Form(s) W-2, box 1 (Wages, salaries, tips)</div>
+                    <input type="number" step="0.01" name="wages_w2" value="{{ inputs.get('wages_w2', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">2b</span> Taxable interest (Schedule B / Form 1099-INT)</div>
+                    <input type="number" step="0.01" name="interest_income" value="{{ inputs.get('interest_income', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">3b</span> Ordinary dividends (Form 1099-DIV)</div>
+                    <input type="number" step="0.01" name="dividend_income" value="{{ inputs.get('dividend_income', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">7</span> Capital gain or (loss) (Schedule D)</div>
+                    <input type="number" step="0.01" name="capital_gains" value="{{ inputs.get('capital_gains', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">8</span> Business / Freelance Net Profit (Schedule C / Form 1099-NEC)</div>
+                    <input type="number" step="0.01" name="business_income_1099" value="{{ inputs.get('business_income_1099', '') }}" placeholder="0.00">
+                </div>
+
+                <div class="section-title">Adjusted Gross Income &amp; Deductions (Lines 10 – 15)</div>
+                <div class="line-row">
+                    <div><span class="line-num">10</span> Other adjustments to income (IRA, HSA, Student Loan Interest)</div>
+                    <input type="number" step="0.01" name="adjustments_to_income" value="{{ inputs.get('adjustments_to_income', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">12</span> Deduction Type</div>
+                    <select name="deduction_mode" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:5px;">
+                        <option value="standard" {% if inputs.get('deduction_mode') != 'itemized' %}selected{% endif %}>Standard Deduction (Automatic)</option>
+                        <option value="itemized" {% if inputs.get('deduction_mode') == 'itemized' %}selected{% endif %}>Itemized Deductions (Schedule A)</option>
+                    </select>
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">12b</span> Itemized Deductions amount (only if Itemized selected above)</div>
+                    <input type="number" step="0.01" name="itemized_deductions" value="{{ inputs.get('itemized_deductions', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">13</span> Qualified Business Income Deduction (Section 199A — up to 20%)</div>
+                    <input type="number" step="0.01" name="qbi_deduction" value="{{ inputs.get('qbi_deduction', '') }}" placeholder="0.00">
+                </div>
+
+                <div class="section-title">Tax Credits &amp; Payments (Lines 19 – 33)</div>
+                <div class="line-row">
+                    <div><span class="line-num">19</span> Child Tax Credit &amp; Credit for Other Dependents (Schedule 8812)</div>
+
+                <div class="line-row">
+                    <div><span class="line-num">20</span> Other nonrefundable credits (Schedule 3)</div>
+                    <input type="number" step="0.01" name="other_credits" value="{{ inputs.get('other_credits', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">25a</span> Federal income tax withheld from Form(s) W-2 and 1099</div>
+                    <input type="number" step="0.01" name="federal_tax_withheld" value="{{ inputs.get('federal_tax_withheld', '') }}" placeholder="0.00">
+                </div>
+                <div class="line-row">
+                    <div><span class="line-num">26</span> Estimated tax payments &amp; amount applied from prior year</div>
+                    <input type="number" step="0.01" name="estimated_tax_payments" value="{{ inputs.get('estimated_tax_payments', '') }}" placeholder="0.00">
+                </div>
+
+                <!-- Taxpayer Declaration & Signature Section -->
+                <div class="section-title">Sign Here — Taxpayer Declaration &amp; Signature</div>
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px; background: #f8fafc; margin-bottom: 16px;">
+                    <p style="margin: 0 0 10px 0; font-size: 13px; color: #334155; line-height: 1.5;">
+                        <strong>Under penalties of perjury,</strong> I declare that I have examined this return and accompanying schedules and statements, and to the best of my knowledge and belief, they are true, correct, and complete.
+                    </p>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 8px;">
+                        <label style="font-weight: bold; font-size: 13.5px; color: #0f172a;">
+                            Your Signature <span style="color: #dc2626;">*</span>
+                        </label>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <label style="font-weight: bold; font-size: 13px; color: #0f172a;">Date:</label>
+                            <input type="date"
+                                   id="signature_date"
+                                   name="signature_date"
+                                   lang="en-US"
+                                   value="{{ inputs.get('signature_date') or today_iso or '' }}"
+                                   style="padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px; width: 150px; font-weight: bold;">
+                        </div>
+                    </div>
+
+                    <div style="border: 1px solid #94a3b8; background: #ffffff; border-radius: 4px; position: relative; height: 140px; width: 100%;">
+                        <canvas id="signature-pad" style="width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none;"></canvas>
+                        <input type="hidden" name="signature_data" id="signature_data" value="{{ inputs.get('signature_data', '') }}">
+
+                        <button type="button" onclick="clearSignature()" style="position: absolute; bottom: 8px; right: 8px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;">
+                            ✎ Clear Signature
+                        </button>
+                        <div style="position: absolute; bottom: 8px; left: 10px; font-size: 11px; color: #64748b;">
+                            Sign using mouse or finger
+                        </div>
+                    </div>
+
+                    <!-- Optional Email Delivery Row -->
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+                        <div style="flex: 1; min-width: 210px;">
+                            <label style="font-size: 12.5px; font-weight: bold; display: block; margin-bottom: 3px;">Taxpayer / Employee Email:</label>
+                            <input type="email" name="recipient_email" value="{{ inputs.get('recipient_email', '') }}" placeholder="taxpayer@example.com" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        </div>
+                        <div style="flex: 1; min-width: 210px;">
+                            <label style="font-size: 12.5px; font-weight: bold; display: block; margin-bottom: 3px;">Company / Preparer Email:</label>
+                            <input type="email" name="employer_email" value="{{ company.email or '' }}" placeholder="accounting@company.com" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" onclick="syncSignatureBeforeSubmit()" class="btn-primary">Calculate Form 1040</button>
+                    <button type="button" class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+                    <button type="submit" onclick="syncSignatureBeforeSubmit()" formaction="/us/official-pdf/f1040" class="btn-print" style="background:#16a34a;">
+                        📥 Download Official IRS Form 1040 PDF
+                    </button>
+                    <button type="submit" name="action" value="email_pdf" onclick="syncSignatureBeforeSubmit()" formaction="/us/official-pdf/f1040" class="btn-print" style="background:#2563eb;">
+                        ✉️ Email Signed Form 1040 PDF
+                    </button>
+                </div>
+            </form>
+
+            {% if result %}
+            <div class="summary-box">
+                <h3 style="margin-top:0;">IRS Form 1040 Calculation Summary</h3>
+                <div class="summary-grid">
+                    <div class="stat"><small>Line 9: Total Income</small><strong>${{ "{:,.2f}".format(result.total_income) }}</strong></div>
+                    <div class="stat"><small>Line 11: Adjusted Gross Income (AGI)</small><strong>${{ "{:,.2f}".format(result.agi) }}</strong></div>
+                    <div class="stat"><small>Line 12: Deduction Applied</small><strong>${{ "{:,.2f}".format(result.deduction_used) }}</strong></div>
+                    <div class="stat"><small>Line 15: Taxable Income</small><strong>${{ "{:,.2f}".format(result.taxable_income) }}</strong></div>
+                    <div class="stat"><small>Line 16: Federal Income Tax</small><strong>${{ "{:,.2f}".format(result.income_tax) }}</strong></div>
+                    <div class="stat"><small>Schedule SE: Self-Employment Tax</small><strong>${{ "{:,.2f}".format(result.se_tax) }}</strong></div>
+                    <div class="stat"><small>Line 24: Total Tax ({{ result.effective_rate }}% eff.)</small><strong>${{ "{:,.2f}".format(result.total_tax) }}</strong></div>
+                    <div class="stat"><small>Line 33: Total Tax Payments</small><strong>${{ "{:,.2f}".format(result.total_payments) }}</strong></div>
+                </div>
+
+                {% if result.refund > 0 %}
+                <div class="outcome-refund">
+                    ✅ Line 34 — Amount Overpaid (IRS Tax Refund): ${{ "{:,.2f}".format(result.refund) }}
+                </div>
+                {% else %}
+                <div class="outcome-owed">
+                    ⚠️ Line 37 — Amount You Owe to IRS: ${{ "{:,.2f}".format(result.amount_owed) }}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const sigDateEl = document.getElementById('signature_date');
+        if (sigDateEl && !sigDateEl.value) {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            sigDateEl.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        const canvas = document.getElementById('signature-pad');
+        const sigInput = document.getElementById('signature_data');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let writing = false;
+        let hasDrawn = false;
+
+        function resizeCanvas() {
+            if (!canvas || !ctx) return;
+            const ratio = window.devicePixelRatio || 1;
+            const prevData = hasDrawn ? canvas.toDataURL('image/png') : null;
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            ctx.scale(ratio, ratio);
+            ctx.lineWidth = 3.8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#000000';
+            if (prevData) {
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
+                img.src = prevData;
+            }
+        }
+
+        if (canvas) {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            };
+
+            const startDrawing = (e) => {
+                writing = true;
+                hasDrawn = true;
+                const pos = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+                e.preventDefault();
+            };
+
+            const draw = (e) => {
+                if (!writing) return;
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                e.preventDefault();
+            };
+
+            const stopDrawing = () => {
+                if (writing) {
+                    writing = false;
+                    if (sigInput) sigInput.value = canvas.toDataURL('image/png');
+                }
+            };
+
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            window.addEventListener('mouseup', stopDrawing);
+
+            canvas.addEventListener('touchstart', startDrawing, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function clearSignature() {
+            if (!canvas || !ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasDrawn = false;
+            if (sigInput) sigInput.value = '';
+        }
+
+        function syncSignatureBeforeSubmit() {
+            if (canvas && sigInput && hasDrawn) {
+                sigInput.value = canvas.toDataURL('image/png');
+            }
+        }
+    </script>
+
+
+</body>
+</html>

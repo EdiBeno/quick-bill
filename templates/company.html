@@ -1,0 +1,879 @@
+{% set _lang = (lang | default('he')) %}
+<!DOCTYPE html>
+<html lang="{{ _lang }}" dir="{{ 'rtl' if _lang in ['he','ar','fa','ur'] else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="company.title">ניהול פרטי חברה</title>
+    <link rel="icon" href="data:,">
+
+    <script>
+        function validateForm() {
+            var form = document.getElementById('company-form');
+            var inputs = form.querySelectorAll('input[required]');
+            var errorMessage = '';
+            
+            inputs.forEach(function(input) {
+                if (!input.value) {
+                    errorMessage += 'Please fill out the ' + input.name + ' field.<br>';
+                }
+            });
+            
+            if (errorMessage) {
+                document.getElementById('error-message').innerHTML = errorMessage;
+            } else {
+                form.submit();
+            }
+        }
+    </script>
+
+<style>
+/* === Minimal Midnight Blue Background Only (White Card Headers & Labels Stay Dark) === */
+html, body {
+  background: #071022 !important;
+  background-color: #071022 !important;
+}
+
+h1, h2, h3, label {
+  color: #FFFFFF !important;
+}
+
+/* ===== WRAPPER המונע הצטמצמות או התרחבות שורות ===== */
+.form-wrapper {
+    padding-left: 4cm;
+    padding-right: 4cm;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ===== 3 COLUMNS LAYOUT ===== */
+.form-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 33%;
+}
+
+/* ===== ROWS ===== */
+.form-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.form-row label {
+    width: 35%;
+    font-weight: bold;
+    font-size: 1.1em;
+    white-space: nowrap;
+}
+
+.form-row input,
+.form-row select {
+    width: 62% !important; /* הגדלה קלה בהתאם לצילום המסך */
+    height: 30px !important;
+    padding: 3px 6px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid #999;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+/* ===== שורת כפתורים אוניברסלית מורחבת ונעולה כמו סרגל פלדה ===== */
+.global-action-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 15px !important;              /* רווח נעול קבוע בין שלושת הכפתורים */
+    margin-top: 35px !important;
+    padding-left: 4cm !important;     /* יישור מושלם עם קו השדות העליון */
+    padding-right: 4cm !important;    /* יישור מושלם עם קו השדות העליון */
+    width: 100% !important;
+    box-sizing: border-box !important;
+    flex-wrap: nowrap !important;      /* חסימת שבירת שורות בשפות ארוכות כמו אוקראינית */
+}
+
+/* בסיס קשיח ואחיד שמונע משחקי גבהים וגדלים */
+.btn-action {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    height: 36px !important;            /* גובה קבוע קשיח ואחיד לכל הכלים בשורה */
+    padding: 0 15px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;     /* מונע מהטקסט להישבר */
+    text-overflow: ellipsis !important;   /* דוחף 3 נקודות (...) באלגנטיות אם המילה ארוכה מדי */
+    overflow: hidden !important;
+    border-radius: 4px !important;
+    cursor: pointer !important;
+    border: none !important;
+    color: white !important;
+    text-decoration: none !important;
+}
+
+/* רוחב מורחב, צבעים קבועים ואיזון מוחלט לכל כפתור בנפרד למניעת עיוותים ושבירות במחשב */
+.btn-nav { 
+    width: 240px !important;            /* רוחב מורחב ענק וברור לכפתור דף ראשי */
+    background-color: #0078d4 !important; 
+}
+.btn-nav:hover { background-color: #005fa3 !important; }
+
+.btn-clear-data { 
+    width: 220px !important;            /* רוחב מורחב ומאוזן לכפתור נקה מידע */
+    background-color: #dc3545 !important; 
+}
+.btn-clear-data:hover { background-color: #bd2130 !important; }
+
+.btn-save { 
+    width: 220px !important;            /* רוחב מורחב ומאוזן לכפתור עדכן ושמור */
+    background-color: #28a745 !important; 
+}
+.btn-save:hover { background-color: #218838 !important; }
+
+/* עיצוב אחיד לאוברליי הטעינה הגלובלי (מגן מסך חסימת תרגום) */
+#loadingOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    font-size: 40px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+
+/* ===== עיצוב רספונסיבי מאוחד למובייל (768px ומטה) ===== */
+@media screen and (max-width: 768px) {
+    body {
+        /* מאפשר לתגית ה-html הגלובלית לקבוע כיווניות, תוך כפיית רוחב מלא ומניעת בריחה ימינה ושמאלה */
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 10px !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+
+    .form-wrapper {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .form-container {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+        width: 100% !important;
+    }
+
+    .form-column {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .form-row {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        /* start נצמד אוטומטית לימין ב-RTL ולשמאל ב-LTR (מותאם בול ל-30 השפות במערכת) */
+        align-items: start !important;
+        justify-content: flex-start !important;
+        margin-bottom: 10px !important;
+        gap: 4px !important;
+    }
+
+    /* כפיית רוחב מלא ויישור דינמי ללייבלים של שדות החברה */
+    .form-row label {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        font-size: 16px !important;
+        margin: 0 0 2px 0 !important;
+        text-align: start !important;
+        display: block !important;
+    }
+
+    /* כפיית רוחב מלא וגובה נוח ללחיצה על כל תיבות הקלט (Inputs) והסלקט (Select) של החברה */
+    .form-row input,
+    .form-row select {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        height: 34px !important;
+        font-size: 16px !important;
+        padding: 6px 10px !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        display: block !important;
+    }
+
+    /* שורת הלוגו או הערות רחבות */
+    .full-width-row {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: start !important;
+        width: 100% !important;
+        gap: 4px !important;
+    }
+
+    .full-width-row label {
+        width: 100% !important;
+        text-align: start !important;
+        font-size: 16px !important;
+    }
+
+    .full-width-row input,
+    .full-width-row textarea {
+        width: 100% !important;
+        height: auto !important;
+        font-size: 16px !important;
+        box-sizing: border-box !important;
+        padding: 8px !important;
+    }
+
+    /* שורת כפתורי הפעולה הגלובלית - מפרק את ה-flex הקיים לבלוקים אנכיים נוחים ללחיצה במובייל */
+    .global-action-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding-left: 0 !important;   /* ביטול של ה-4 ס"מ של המחשב במצב מובייל */
+        padding-right: 0 !important;  /* ביטול של ה-4 ס"מ של המחשב במצב מובייל */
+        width: 100% !important;
+        gap: 10px !important;
+        margin-top: 20px !important;
+        flex-wrap: wrap !important;
+    }
+
+    /* התאמת כפתורי הפעולה, הקישורים והטפסים של דף החברה לרוחב מלא של 100% במובייל */
+    .btn-action,
+    .global-action-bar a,
+    .global-action-bar a button,
+    .global-action-bar form,
+    .global-action-bar form button {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 44px !important;      /* גובה קבוע, יציב ונוח ללחיצה בטלפונים */
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    /* תיקון לדיב גמיש כללי שלא ישבור את המבנה בטלפון */
+    div[style*="display: flex"] {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* כותרת ראשית של דף הגדרות חברה */
+    h1 {
+        width: 100% !important;
+        text-align: center !important;
+        font-size: 26px !important;
+        margin: 0 0 15px 0 !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
+
+</head>
+<body>
+<div class="container">
+    <div class="column1"></div>
+    <div class="column2">
+
+        <!-- TITLE -->
+        <h1 style="text-align: center;">
+            <span data-i18n="company.add_or_update">הוסף או עדכן פרטי חברה</span>
+        </h1>
+
+        <form action="{{ url_for('company') }}" method="POST" id="company-form">
+            <input type="hidden" id="company_id" name="company_id" value="{{ company.id if company else '' }}">
+
+            <div style="height: 0.1cm;"></div>
+
+            <div class="form-wrapper">
+                <div class="form-container">
+
+                    <!-- COLUMN 1 -->
+                    <div class="form-column">
+                        <div class="form-row">
+                            <label for="name">
+                                <span data-i18n="company.name">שם החברה:</span>
+                            </label>
+                            <input type="text" id="name" name="name" value="{{ company.name if company else '' }}" required>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="company_id_number">
+                                <span data-i18n="company.company_id">ח.פ./ע.מ.:</span>
+                            </label>
+                            <input type="text" id="company_id_number" name="company_id_number" value="{{ company_db.company_id_number if company_db else '' }}" required>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="deduction_file">
+                                <span data-i18n="company.deduction_file">תיק ניכויים:</span>
+                            </label>
+                            <input type="text" id="deduction_file" name="deduction_file" value="{{ company.deduction_file if company else '' }}">
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 2 -->
+                    <div class="form-column">
+                        <div class="form-row">
+                            <label for="address">
+                                <span data-i18n="company.address">כתובת:</span>
+                            </label>
+                            <input type="text" id="address" name="address" value="{{ company.address if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="city">
+                                <span data-i18n="company.city">עיר:</span>
+                            </label>
+                            <input type="text" id="city" name="city" value="{{ company.city if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="postal_code">
+                                <span data-i18n="company.postal_code">מיקוד:</span>
+                            </label>
+                            <input type="text" id="postal_code" name="postal_code" value="{{ company.postal_code if company else '' }}">
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 3 -->
+                    <div class="form-column">
+                        <div class="form-row">
+                            <label for="phone">
+                                <span data-i18n="company.phone">טלפון:</span>
+                            </label>
+                            <input type="text" id="phone" name="phone" value="{{ company.phone if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="email">
+                                <span data-i18n="company.email">מייל:</span>
+                            </label>
+                            <input type="text" id="email" name="email" value="{{ company.email if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="logo">
+                                <span data-i18n="company.logo">לוגו (URL):</span>
+                            </label>
+                            <input type="text" id="logo" name="logo" value="{{ company.logo if company else '' }}">
+            </div>
+        </div>
+
+    </div>
+</form>   
+
+<!-- ERROR MESSAGE -->
+<div id="error-message" style="color: red; text-align: center; margin-top: 10px;"></div>
+
+    <div style="height: 4.1cm;"></div>
+
+    <!-- BUTTONS -->
+<!-- שורת כפתורים אוניברסלית מורחבת ומיושרת כמו סרגל פלדה -->
+<div class="global-action-bar">
+
+    <!-- 1. כפתור מעבר לדף הראשי (רחב וברור) -->
+    <a href="{{ url_for('invoice') }}" style="text-decoration: none;">
+        <button type="button" data-i18n="company.main_page" class="btn-action btn-nav">
+            עבור לדף הראשי
+        </button>
+    </a>
+
+    <!-- 2. טופס וכפתור נקה מידע חברה -->
+    <form method="POST" action="{{ url_for('clear_company_results') }}" style="margin: 0; padding: 0;">
+        <button type="submit" data-i18n="company.clear" class="btn-action btn-clear-data">
+            נקה מידע
+        </button>
+    </form>
+
+    <!-- 3. כפתור שמירה ועדכון מורחב -->
+    <button type="button" onclick="validateForm()" data-i18n="company.save" class="btn-action btn-save">
+        עדכן ושמור
+    </button>
+
+</div>
+
+<!-- 3. הוראות הסבר לחברות FORWARD עדכון אוטומטי שליחת מייל -->
+<div id="emailForwardInstructions" style="
+    max-width: 720px;
+    margin: 35px auto 25px auto;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    padding: 18px 22px;
+    color: #ffffff;
+    direction: rtl;
+    text-align: right;
+    line-height: 1.7;
+    font-size: 19px;
+">
+    <strong id="fwdTitle" style="font-size: 17px; color: #7dd3fc;">📧 קליטת חשבוניות וקבלות אוטומטית למערכת:</strong>
+    <p style="margin: 8px 0;">
+        <span id="fwdDesc">כדי שהמערכת תקלוט ספקים, מוצרים והוצאות אוטומטית מהמייל שלך, העבר (Forward) את המייל מהכתובת הרשומה בחשבון שלך אל:</span>
+        <code style="background: #1e293b; color: #4ade80; padding: 3px 8px; border-radius: 5px; font-weight: bold; direction: ltr; display: inline-block;">appsalarybeno@gmail.com</code>
+    </p>
+    <ul style="margin: 6px 0 12px 0; padding-right: 22px; padding-left: 22px;">
+        <li id="fwdBullet1">לקליטת <strong>חשבונית ספק + מוצרים למלאי</strong> — רשום בנושא המייל: <strong style="color: #fde047;">חשבונית</strong></li>
+        <li id="fwdBullet2">לקליטת <strong>קבלה / הוצאה ליומן תנועות</strong> — רשום בנושא המייל: <strong style="color: #fde047;">קבלה</strong></li>
+    </ul>
+    <div style="border-top: 1px solid rgba(255,255,255,0.15); padding-top: 10px;">
+        <a id="fwdGuideLink" href="/static/forward_guide.html" style="color: #38bdf8; font-weight: bold; text-decoration: underline; font-size: 15px;">
+            📘 למדריך שלב-אחר-שלב: איך להגדיר העברה אוטומטית ב-Gmail וב-Outlook לחץ כאן
+        </a>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const formBody = document.getElementById('company-form');
+    if (formBody) {
+        const allFields = Array.from(formBody.querySelectorAll('input, textarea, select'));
+
+        formBody.addEventListener('keydown', function (event) {
+            const key = event.key;
+            const current = event.target;
+            const index = allFields.indexOf(current);
+
+            if (index === -1) return;
+
+            // אם השדה הוא select ונלחץ חץ למטה — נפתח את הרשימה
+            if (current.tagName === 'SELECT' && key === 'ArrowDown') {
+                current.size = current.options.length; // פותח את כל האפשרויות
+                event.preventDefault();
+                return;
+            }
+
+            // אם השדה הוא select ונלחץ חץ למעלה — סוגר את הרשימה
+            if (current.tagName === 'SELECT' && key === 'ArrowUp') {
+                current.size = 1;
+                event.preventDefault();
+                return;
+            }
+
+            // ניווט רגיל בין שדות
+            if (key === 'ArrowDown' && index < allFields.length - 1) {
+                allFields[index + 1].focus();
+                event.preventDefault();
+            }
+            if (key === 'ArrowUp' && index > 0) {
+                allFields[index - 1].focus();
+                event.preventDefault();
+            }
+        });
+
+        // הדגשה כששדה נבחר
+        allFields.forEach(field => {
+            field.addEventListener('focus', () => {
+                field.style.backgroundColor = '#e6f7ff';
+                field.style.outline = '1px solid #007bff';
+                if (field.tagName === 'SELECT') {
+                    field.size = 1; // סגור את הרשימה כברירת מחדל
+                }
+            });
+            field.addEventListener('blur', () => {
+                field.style.backgroundColor = '';
+                field.style.outline = '';
+                if (field.tagName === 'SELECT') {
+                    field.size = 1; // סגור את הרשימה כשמאבדים פוקוס
+                }
+            });
+        });
+    }
+});
+</script>
+
+  <!-- Translate language -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("generateCompanyBtn");
+
+    if (btn) {
+        btn.onclick = function () {
+            btn.innerText = "..."; 
+
+            fetch("/admin/generate_company", {
+                method: "POST"
+            })
+            .then(() => {
+                location.reload();
+            })
+            .catch(() => {
+                location.reload();
+            });
+        };
+    }
+});
+</script>
+
+
+<!-- Translate Email Forward Instructions (30 Languages) -->
+<script>
+(function () {
+  const activeLang = (localStorage.getItem("lang") || document.documentElement.lang || "he").trim();
+  if (activeLang === "he") return;
+
+  const RTL_LANGS = ["he", "ar", "fa"];
+
+  const FWD_DICT = {
+    en: {
+      title: "📧 Automatic Invoice & Receipt Processing:",
+      desc: "To automatically import suppliers, inventory items, and expenses from your email, forward the email from your registered account address to:",
+      b1: "To import a <strong>Supplier Invoice + Inventory Items</strong> — write in the subject: <strong style='color:#fde047;'>Invoice</strong>",
+      b2: "To import a <strong>Receipt / Expense Transaction</strong> — write in the subject: <strong style='color:#fde047;'>Receipt</strong>"
+    },
+    fr: {
+      title: "📧 Traitement automatique des factures et reçus :",
+      desc: "Pour importer automatiquement les fournisseurs, produits et dépenses depuis votre e-mail, transférez l'e-mail depuis votre adresse enregistrée vers :",
+      b1: "Pour importer une <strong>Facture fournisseur + Produits en stock</strong> — indiquez en objet : <strong style='color:#fde047;'>Facture</strong>",
+      b2: "Pour importer un <strong>Reçu / Dépense</strong> — indiquez en objet : <strong style='color:#fde047;'>Reçu</strong>"
+    },
+    es: {
+      title: "📧 Procesamiento automático de facturas y recibos:",
+      desc: "Para importar automáticamente proveedores, productos y gastos desde su correo, reenvíe el correo desde su dirección registrada a:",
+      b1: "Para importar una <strong>Factura de proveedor + Productos al inventario</strong> — escriba en el asunto: <strong style='color:#fde047;'>Factura</strong>",
+      b2: "Para importar un <strong>Recibo / Gasto</strong> — escriba en el asunto: <strong style='color:#fde047;'>Recibo</strong>"
+    },
+    de: {
+      title: "📧 Automatische Erfassung von Rechnungen & Belegen:",
+      desc: "Um Lieferanten, Artikel und Ausgaben automatisch aus Ihrer E-Mail zu erfassen, leiten Sie die E-Mail von Ihrer registrierten Adresse weiter an:",
+      b1: "Für <strong>Lieferantenrechnung + Lagerartikel</strong> — schreiben Sie in den Betreff: <strong style='color:#fde047;'>Rechnung</strong>",
+      b2: "Für <strong>Beleg / Ausgabe</strong> — schreiben Sie in den Betreff: <strong style='color:#fde047;'>Beleg</strong>"
+    },
+    ru: {
+      title: "📧 Автоматический прием счетов и чеков:",
+      desc: "Чтобы система автоматически добавляла поставщиков, товары и расходы из вашей почты, перешлите (Forward) письмо с вашего зарегистрированного адреса на:",
+      b1: "Для загрузки <strong>Счета поставщика + Товаров на склад</strong> — укажите в теме: <strong style='color:#fde047;'>Счет</strong>",
+      b2: "Для загрузки <strong>Чека / Расхода</strong> — укажите в теме: <strong style='color:#fde047;'>Чек</strong>"
+    },
+    ar: {
+      title: "📧 الاستلام التلقائي للفواتير والإيصالات في النظام:",
+      desc: "لكي يقوم النظام باستيراد الموردين والمنتجات والمصروفات تلقائيًا من بريدك الإلكتروني، قم بإعادة توجيه (Forward) البريد من عنوانك المسجل إلى:",
+      b1: "لاستيراد <strong>فاتورة مورد + منتجات للمخزون</strong> — اكتب في موضوع البريد: <strong style='color:#fde047;'>فاتورة</strong>",
+      b2: "لاستيراد <strong>إيصال / مصروف</strong> — اكتب في موضوع البريد: <strong style='color:#fde047;'>إيصال</strong>"
+    },
+    "zh-CN": {
+      title: "📧 自动接收发票和收据：",
+      desc: "要从您的电子邮件自动导入供应商、库存商品和支出，请从您注册的邮箱地址将邮件转发至：",
+      b1: "导入<strong>供应商发票 + 库存商品</strong> — 请在邮件主题中填写：<strong style='color:#fde047;'>发票</strong>",
+      b2: "导入<strong>收据 / 支出记录</strong> — 请在邮件主题中填写：<strong style='color:#fde047;'>收据</strong>"
+    },
+    ja: {
+      title: "📧 請求書・領収書の自動取り込み：",
+      desc: "メールから仕入先、在庫商品、経費を自動的に取り込むには、登録済みのメールアドレスから次のアドレスへ転送してください：",
+      b1: "<strong>仕入先請求書 + 在庫商品</strong>を取り込む場合 — 件名に入力：<strong style='color:#fde047;'>請求書</strong>",
+      b2: "<strong>領収書 / 経費</strong>を取り込む場合 — 件名に入力：<strong style='color:#fde047;'>領収書</strong>"
+    },
+    hi: {
+      title: "📧 चालान और रसीदों की स्वचालित प्रविष्टि:",
+      desc: "अपने ईमेल से आपूर्तिकर्ताओं, उत्पादों और खर्चों को स्वचालित रूप से आयात करने के लिए, अपने पंजीकृत ईमेल पते से ईमेल यहाँ अग्रेषित (Forward) करें:",
+      b1: "<strong>आपूर्तिकर्ता चालान + इन्वेंटरी आइटम</strong> आयात करने के लिए — विषय में लिखें: <strong style='color:#fde047;'>चालान</strong>",
+      b2: "<strong>रसीद / व्यय</strong> आयात करने के लिए — विषय में लिखें: <strong style='color:#fde047;'>रसीद</strong>"
+    },
+    pt: {
+      title: "📧 Processamento Automático de Faturas e Recibos:",
+      desc: "Para importar automaticamente fornecedores, produtos e despesas do seu e-mail, encaminhe o e-mail do seu endereço registrado para:",
+      b1: "Para importar <strong>Fatura de Fornecedor + Produtos ao Estoque</strong> — escreva no assunto: <strong style='color:#fde047;'>Fatura</strong>",
+      b2: "Para importar <strong>Recibo / Despesa</strong> — escreva no assunto: <strong style='color:#fde047;'>Recibo</strong>"
+    },
+    it: {
+      title: "📧 Acquisizione automatica di fatture e ricevute:",
+      desc: "Per importare automaticamente fornitori, prodotti e spese dalla tua e-mail, inoltra l'e-mail dal tuo indirizzo registrato a:",
+      b1: "Per importare <strong>Fattura fornitore + Prodotti a magazzino</strong> — scrivi nell'oggetto: <strong style='color:#fde047;'>Fattura</strong>",
+      b2: "Per importare <strong>Ricevuta / Spesa</strong> — scrivi nell'oggetto: <strong style='color:#fde047;'>Ricevuta</strong>"
+    },
+    nl: {
+      title: "📧 Automatische verwerking van facturen en bonnen:",
+      desc: "Om leveranciers, voorraadartikelen en uitgaven automatisch vanuit uw e-mail te importeren, stuurt u de e-mail vanaf uw geregistreerde adres door naar:",
+      b1: "Voor <strong>Leveranciersfactuur + Voorraadartikelen</strong> — vermeld in het onderwerp: <strong style='color:#fde047;'>Factuur</strong>",
+      b2: "Voor <strong>Bon / Uitgave</strong> — vermeld in het onderwerp: <strong style='color:#fde047;'>Bon</strong>"
+    },
+    sv: {
+      title: "📧 Automatisk hantering av fakturor och kvitton:",
+      desc: "För att automatiskt importera leverantörer, lagervaror och utgifter från din e-post, vidarebefordra e-postmeddelandet från din registrerade adress till:",
+      b1: "För <strong>Leverantörsfaktura + Lagervaror</strong> — skriv i ämnesraden: <strong style='color:#fde047;'>Faktura</strong>",
+      b2: "För <strong>Kvitto / Utgift</strong> — skriv i ämnesraden: <strong style='color:#fde047;'>Kvitto</strong>"
+    },
+    tr: {
+      title: "📧 Otomatik Fatura ve Makbuz İşleme:",
+      desc: "Tedarikçileri, stok ürünlerini ve giderleri e-postanızdan otomatik olarak içe aktarmak için kayıtlı adresinizden e-postayı şu adrese iletin:",
+      b1: "<strong>Tedarikçi Faturası + Stok Ürünleri</strong> için — konu kısmına yazın: <strong style='color:#fde047;'>Fatura</strong>",
+      b2: "<strong>Makbuz / Gider</strong> için — konu kısmına yazın: <strong style='color:#fde047;'>Makbuz</strong>"
+    },
+    ko: {
+      title: "📧 송장 및 영수증 자동 등록:",
+      desc: "이메일에서 공급업체, 재고 품목 및 지출을 자동으로 가져오려면 등록된 이메일 주소에서 다음 주소로 이메일을 전달하세요:",
+      b1: "<strong>공급업체 송장 + 재고 품목</strong> 등록 시 — 제목에 입력: <strong style='color:#fde047;'>송장</strong>",
+      b2: "<strong>영수증 / 지출</strong> 등록 시 — 제목에 입력: <strong style='color:#fde047;'>영수증</strong>"
+    },
+    pl: {
+      title: "📧 Automatyczne przetwarzanie faktur i paragonów:",
+      desc: "Aby automatycznie importować dostawców, produkty i wydatki z poczty e-mail, przekaż wiadomość z zarejestrowanego adresu na:",
+      b1: "Aby zaimportować <strong>Fakturę dostawcy + Produkty na stan</strong> — wpisz w temacie: <strong style='color:#fde047;'>Faktura</strong>",
+      b2: "Aby zaimportować <strong>Paragon / Wydatek</strong> — wpisz w temacie: <strong style='color:#fde047;'>Paragon</strong>"
+    },
+    uk: {
+      title: "📧 Автоматичний прийом рахунків та чеків:",
+      desc: "Щоб система автоматично додавала постачальників, товари та витрати з вашої пошти, перешліть лист із зареєстрованої адреси на:",
+      b1: "Для завантаження <strong>Рахунку постачальника + Товарів на склад</strong> — вкажіть у темі: <strong style='color:#fde047;'>Рахунок</strong>",
+      b2: "Для завантаження <strong>Чека / Витрати</strong> — вкажіть у темі: <strong style='color:#fde047;'>Чек</strong>"
+    },
+    fa: {
+      title: "📧 دریافت خودکار فاکتورها و رسیدها در سیستم:",
+      desc: "برای ثبت خودکار تأمین‌کنندگان، کالاها و هزینه‌ها از طریق ایمیل، ایمیل را از آدرس ثبت‌شده خود به نشانی زیر فوروارد کنید:",
+      b1: "برای ثبت <strong>فاکتور تأمین‌کننده + کالاهای انبار</strong> — در موضوع ایمیل بنویسید: <strong style='color:#fde047;'>فاکتور</strong>",
+      b2: "برای ثبت <strong>رسید / هزینه</strong> — در موضوع ایمیل بنویسید: <strong style='color:#fde047;'>رسید</strong>"
+    },
+    ro: {
+      title: "📧 Preluare automată a facturilor și chitanțelor:",
+      desc: "Pentru a importa automat furnizori, produse și cheltuieli din e-mail, redirecționați e-mailul de la adresa înregistrată către:",
+      b1: "Pentru <strong>Factură furnizor + Produse în stoc</strong> — scrieți la subiect: <strong style='color:#fde047;'>Factură</strong>",
+      b2: "Pentru <strong>Chitanță / Cheltuială</strong> — scrieți la subiect: <strong style='color:#fde047;'>Chitanță</strong>"
+    },
+    cs: {
+      title: "📧 Automatické zpracování faktur a účtenek:",
+      desc: "Chcete-li automaticky importovat dodavatele, skladové položky a výdaje z e-mailu, přepošlete e-mail ze své registrované adresy na:",
+      b1: "Pro import <strong>Faktury dodavatele + Položek na sklad</strong> — napište do předmětu: <strong style='color:#fde047;'>Faktura</strong>",
+      b2: "Pro import <strong>Účtenky / Výdaje</strong> — napište do předmětu: <strong style='color:#fde047;'>Účtenka</strong>"
+    },
+    el: {
+      title: "📧 Αυτόματη καταχώριση τιμολογίων & αποδείξεων:",
+      desc: "Για να εισάγετε αυτόματα προμηθευτές, προϊόντα και έξοδα από το email σας, προωθήστε το email από την καταχωρισμένη διεύθυνσή σας στο:",
+      b1: "Για <strong>Τιμολόγιο Προμηθευτή + Προϊόντα Αποθήκης</strong> — γράψτε στο θέμα: <strong style='color:#fde047;'>Τιμολόγιο</strong>",
+      b2: "Για <strong>Απόδειξη / Έξοδο</strong> — γράψτε στο θέμα: <strong style='color:#fde047;'>Απόδειξη</strong>"
+    },
+    th: {
+      title: "📧 ระบบรับใบแจ้งหนี้และใบเสร็จอัตโนมัติ:",
+      desc: "หากต้องการนำเข้าข้อมูลซัพพลายเออร์ สินค้าในสต็อก และค่าใช้จ่ายจากอีเมลโดยอัตโนมัติ ให้ส่งต่อ (Forward) อีเมลจากที่อยู่ที่ลงทะเบียนไว้ไปที่:",
+      b1: "สำหรับนำเข้า <strong>ใบแจ้งหนี้ซัพพลายเออร์ + สินค้าในสต็อก</strong> — ระบุในหัวข้ออีเมล: <strong style='color:#fde047;'>ใบแจ้งหนี้</strong>",
+      b2: "สำหรับนำเข้า <strong>ใบเสร็จ / ค่าใช้จ่าย</strong> — ระบุในหัวข้ออีเมล: <strong style='color:#fde047;'>ใบเสร็จ</strong>"
+    },
+    vi: {
+      title: "📧 Tự động tiếp nhận hóa đơn & biên lai:",
+      desc: "Để tự động nhập nhà cung cấp, hàng tồn kho và chi phí từ email của bạn, hãy chuyển tiếp (Forward) email từ địa chỉ đã đăng ký tới:",
+      b1: "Để nhập <strong>Hóa đơn nhà cung cấp + Hàng tồn kho</strong> — ghi ở tiêu đề: <strong style='color:#fde047;'>Hóa đơn</strong>",
+      b2: "Để nhập <strong>Biên lai / Chi phí</strong> — ghi ở tiêu đề: <strong style='color:#fde047;'>Biên lai</strong>"
+    },
+    bn: {
+      title: "📧 স্বয়ংক্রিয় চালান ও রসিদ প্রক্রিয়াকরণ:",
+      desc: "আপনার ইমেল থেকে স্বয়ংক্রিয়ভাবে সরবরাহকারী, পণ্য এবং খরচ আমদানি করতে, আপনার নিবন্ধিত ইমেল ঠিকানা থেকে ইমেলটি ফরওয়ার্ড করুন:",
+      b1: "<strong>সরবরাহকারীর চালান + ইনভেন্টরি পণ্য</strong> আমদানি করতে — বিষয়ে লিখুন: <strong style='color:#fde047;'>চালান</strong>",
+      b2: "<strong>রসিদ / খরচ</strong> আমদানি করতে — বিষয়ে লিখুন: <strong style='color:#fde047;'>রসিদ</strong>"
+    },
+    id: {
+      title: "📧 Pemrosesan Faktur & Kwitansi Otomatis:",
+      desc: "Untuk mengimpor pemasok, item inventaris, dan pengeluaran secara otomatis dari email Anda, teruskan (Forward) email dari alamat terdaftar Anda ke:",
+      b1: "Untuk mengimpor <strong>Faktur Pemasok + Item Inventaris</strong> — tulis di subjek: <strong style='color:#fde047;'>Faktur</strong>",
+      b2: "Untuk mengimpor <strong>Kwitansi / Pengeluaran</strong> — tulis di subjek: <strong style='color:#fde047;'>Kwitansi</strong>"
+    },
+    ms: {
+      title: "📧 Pemprosesan Invois & Resit Automatik:",
+      desc: "Untuk mengimport pembekal, item inventori dan perbelanjaan secara automatik daripada e-mel anda, majukan (Forward) e-mel dari alamat berdaftar anda ke:",
+      b1: "Untuk mengimport <strong>Invois Pembekal + Item Inventori</strong> — tulis pada subjek: <strong style='color:#fde047;'>Invois</strong>",
+      b2: "Untuk mengimport <strong>Resit / Perbelanjaan</strong> — tulis pada subjek: <strong style='color:#fde047;'>Resit</strong>"
+    },
+    tl: {
+      title: "📧 Awtomatikong Pagproseso ng Invoice at Resibo:",
+      desc: "Upang awtomatikong mag-import ng mga supplier, item sa imbentaryo, at gastos mula sa iyong email, i-forward ang email mula sa iyong nakarehistrong address patungo sa:",
+      b1: "Upang mag-import ng <strong>Supplier Invoice + Mga Item sa Imbentaryo</strong> — isulat sa subject: <strong style='color:#fde047;'>Invoice</strong>",
+      b2: "Upang mag-import ng <strong>Resibo / Gastos</strong> — isulat sa subject: <strong style='color:#fde047;'>Resibo</strong>"
+    },
+    hu: {
+      title: "📧 Számlák és nyugták automatikus feldolgozása:",
+      desc: "A beszállítók, készletcikkek és kiadások automatikus importálásához továbbítsa az e-mailt a regisztrált címéről ide:",
+      b1: "<strong>Szállítói számla + Készletcikkek</strong> importálásához — írja a tárgyba: <strong style='color:#fde047;'>Számla</strong>",
+      b2: "<strong>Nyugta / Kiadás</strong> importálásához — írja a tárgyba: <strong style='color:#fde047;'>Nyugta</strong>"
+    },
+    bg: {
+      title: "📧 Автоматично приемане на фактури и разписки:",
+      desc: "За автоматично импортиране на доставчици, складови артикули и разходи от вашия имейл, препратете (Forward) имейла от регистрирания си адрес на:",
+      b1: "За импортиране на <strong>Фактура от доставчик + Складови артикули</strong> — напишете в темата: <strong style='color:#fde047;'>Фактура</strong>",
+      b2: "За импортиране на <strong>Разписка / Разход</strong> — напишете в темата: <strong style='color:#fde047;'>Разписка</strong>"
+    }
+  };
+
+  const GUIDE_LINK_DICT = {
+    en: "📘 Step-by-Step Guide: How to set up Auto-Forward in Gmail & Outlook (Click here)",
+    fr: "📘 Guide étape par étape : Configurer le transfert automatique dans Gmail et Outlook",
+    es: "📘 Guía paso a paso: Cómo configurar el reenvío automático en Gmail y Outlook",
+    de: "📘 Schritt-für-Schritt-Anleitung: Automatische Weiterleitung in Gmail & Outlook einrichten",
+    ru: "📘 Пошаговая инструкция: Как настроить автопересылку в Gmail и Outlook",
+    ar: "📘 دليل خطوة بخطوة: كيفية إعداد إعادة التوجيه التلقائي في Gmail و Outlook",
+    "zh-CN": "📘 分步指南：如何在 Gmail 和 Outlook 中设置自动转发（点击此处）",
+    ja: "📘 ステップバイステップガイド：Gmail と Outlook で自動転送を設定する方法",
+    hi: "📘 चरण-दर-चरण मार्गदर्शिका: Gmail और Outlook में ऑटो-फ़ॉरवर्ड कैसे सेट करें",
+    pt: "📘 Guia passo a passo: Como configurar o encaminhamento automático no Gmail e Outlook",
+    it: "📘 Guida passo passo: Come configurare l'inoltro automatico in Gmail e Outlook",
+    nl: "📘 Stapsgewijze handleiding: Automatisch doorsturen instellen in Gmail & Outlook",
+    sv: "📘 Steg-för-steg-guide: Så ställer du in automatisk vidarebefordran i Gmail & Outlook",
+    tr: "📘 Adım Adım Kılavuz: Gmail ve Outlook'ta Otomatik Yönlendirme Nasıl Ayarlanır",
+    ko: "📘 단계별 가이드: Gmail 및 Outlook에서 자동 전달 설정 방법",
+    pl: "📘 Przewodnik krok po kroku: Jak skonfigurować automatyczne przekazywanie w Gmailu i Outlooku",
+    uk: "📘 Покрокова інструкція: Як налаштувати автопересилання в Gmail та Outlook",
+    fa: "📘 راهنمای گام‌به‌گام: نحوه تنظیم ارسال خودکار (Auto-Forward) در جیمیل و اوت‌لوک",
+    ro: "📘 Ghid pas cu pas: Cum să configurezi redirecționarea automată în Gmail și Outlook",
+    cs: "📘 Průvodce krok za krokem: Jak nastavit automatické přeposílání v Gmailu a Outlooku",
+    el: "📘 Οδηγός βήμα προς βήμα: Πώς να ρυθμίσετε την αυτόματη προώθηση σε Gmail & Outlook",
+    th: "📘 คู่มือทีละขั้นตอน: วิธีตั้งค่าการส่งต่ออัตโนมัติใน Gmail และ Outlook",
+    vi: "📘 Hướng dẫn từng bước: Cách thiết lập tự động chuyển tiếp trong Gmail & Outlook",
+    bn: "📘 ধাপে ধাপে নির্দেশিকা: Gmail এবং Outlook-এ অটো-ফরওয়ার্ড সেট আপ করবেন কীভাবে",
+    id: "📘 Panduan Langkah demi Langkah: Cara mengatur Teruskan Otomatis di Gmail & Outlook",
+    ms: "📘 Panduan Langkah demi Langkah: Cara menyediakan Majukan Automatik dalam Gmail & Outlook",
+    tl: "📘 Hakbang-hakbang na Gabay: Paano mag-set up ng Auto-Forward sa Gmail at Outlook",
+    hu: "📘 Lépésről lépésre útmutató: Automatikus továbbítás beállítása Gmailben és Outlookban",
+    bg: "📘 Ръководство стъпка по стъпка: Как да настроите автоматично препращане в Gmail и Outlook"
+  };
+
+  const t = FWD_DICT[activeLang] || FWD_DICT.en;
+  const guideText = GUIDE_LINK_DICT[activeLang] || GUIDE_LINK_DICT.en;
+  const isRtl = RTL_LANGS.includes(activeLang);
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const box = document.getElementById("emailForwardInstructions");
+    if (!box) return;
+
+    box.style.direction = isRtl ? "rtl" : "ltr";
+    box.style.textAlign = isRtl ? "right" : "left";
+
+    const titleEl = document.getElementById("fwdTitle");
+    const descEl = document.getElementById("fwdDesc");
+    const b1El = document.getElementById("fwdBullet1");
+    const b2El = document.getElementById("fwdBullet2");
+    const guideEl = document.getElementById("fwdGuideLink");
+
+    if (titleEl) titleEl.textContent = t.title;
+    if (descEl) descEl.textContent = t.desc;
+    if (b1El) b1El.innerHTML = t.b1;
+    if (b2El) b2El.innerHTML = t.b2;
+    if (guideEl) guideEl.textContent = guideText;
+  });
+})();
+</script>
+
+
+<!--  FORCE RELOAD PAGE AFTER TRANSLATE   -->
+<script>
+(function() {
+    function forceHardReload() {
+        var url = new URL(window.location.href);
+        url.searchParams.set('_ts', Date.now());
+        var freshUrl = url.toString();
+
+        fetch(freshUrl, { cache: 'reload', credentials: 'same-origin' })
+            .catch(function() {})
+            .finally(function() {
+                window.location.replace(freshUrl);
+            });
+    }
+
+    function getCompanyTextValues(root) {
+        var inputs = root.querySelectorAll('input[type="text"], textarea');
+        var combined = '';
+        inputs.forEach(function(el) {
+            if (el.name !== 'email' && el.name !== 'phone' && el.name !== 'postal_code' && el.name !== 'zip') {
+                combined += ' ' + (el.value || '');
+            }
+        });
+        return combined.trim();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Clean _ts query parameter after hard reload
+        var cleanUrl = new URL(window.location.href);
+        if (cleanUrl.searchParams.has('_ts')) {
+            cleanUrl.searchParams.delete('_ts');
+            window.history.replaceState({}, '', cleanUrl.pathname + (cleanUrl.search || ''));
+        }
+
+        // 2. Mark save when submitting any form on company.html in non-Hebrew
+        document.querySelectorAll('form').forEach(function(form) {
+            form.addEventListener('submit', function() {
+                var lang = (document.documentElement.getAttribute('lang') || localStorage.getItem('lang') || 'he').toLowerCase();
+                if (lang !== 'he' && lang !== 'iw') {
+                    sessionStorage.setItem('company_just_saved', '1');
+                }
+            });
+        });
+
+        // 3. In non-Hebrew: if saved OR if Hebrew text is still displayed because {company_id}.json was just triggered in background
+        var pageLang = (document.documentElement.getAttribute('lang') || localStorage.getItem('lang') || 'he').toLowerCase();
+        var currentText = getCompanyTextValues(document);
+        var currentlyHasHebrew = /[\u0590-\u05FF]/.test(currentText);
+
+        if (pageLang !== 'he' && pageLang !== 'iw' && (sessionStorage.getItem('company_just_saved') === '1' || currentlyHasHebrew)) {
+            sessionStorage.removeItem('company_just_saved');
+            var attempts = 0;
+            var pollTimer = setInterval(function() {
+                attempts++;
+                fetch(window.location.pathname + '?_ts=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+                    .then(function(r) { return r.text(); })
+                    .then(function(html) {
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var fetchedText = getCompanyTextValues(doc);
+                        var stillHasHebrew = /[\u0590-\u05FF]/.test(fetchedText);
+
+                        if (!stillHasHebrew && fetchedText.length > 0) {
+                            clearInterval(pollTimer);
+                            setTimeout(forceHardReload, 1000);
+                        } else if (attempts >= 18) {
+                            clearInterval(pollTimer);
+                        }
+                    })
+                    .catch(function() {
+                        if (attempts >= 18) clearInterval(pollTimer);
+                    });
+            }, 2000);
+        }
+    });
+})();
+</script>
+
+
+  <!-- Translate language -->
+<script src="/static/lang.js"></script>
+<script>
+    const lang = localStorage.getItem("lang") || "he";
+    if (typeof loadLanguage === "function") {
+        loadLanguage(lang);
+    }
+</script>
+
+    <!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>

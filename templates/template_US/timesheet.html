@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Timesheet &amp; Shift Clock — QuickBill US</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='hourscard_us.js') }}"></script>
+    <link rel="icon" href="data:,">
+ 
+    <style>
+        :root {
+            --primary-color: #4f46e5; 
+            --secondary-color: #10b981;
+            --bg-color: #0f172a; 
+            --card-color: #1e293b;
+            --text-color: #e2e8f0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+        .container-wrapper { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+        .card { background-color: var(--card-color); border: 1px solid #334155; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5); }
+        .btn-base { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 0.5rem; transition: all 0.2s; cursor: pointer; }
+        .btn-nav { background-color: #2563eb; color: white; padding: 0.25rem 1rem; font-size: 1rem; text-decoration: none; box-shadow: 0 4px 6px rgba(0,0,0,0.3); white-space: nowrap; }
+        .btn-hours-save { display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 0.5rem; transition: all 0.2s; cursor: pointer; }
+        .btn-hours-nav { background-color: #4CAF50; color: white; padding: 0.25rem 1rem; font-size: 1rem; text-decoration: none; box-shadow: 0 4px 6px rgba(0,0,0,0.3); white-space: nowrap; }
+        .btn-nav:hover { background-color: #1d4ed8; transform: scale(1.02); }
+        .btn-clock-in { background-color: #10b981; color: white; height: 3.5rem; font-size: 1.1rem; }
+        .btn-clock-in:hover:not(:disabled) { background-color: #059669; transform: scale(1.02); }
+        .btn-clock-out { background-color: #ef4444; color: white; height: 3.5rem; font-size: 1.1rem; }
+        .btn-clock-out:hover:not(:disabled) { background-color: #dc2626; transform: scale(1.02); }
+        .btn-save { background-color: #f59e0b; color: white; height: 3.5rem; font-size: 1.1rem; }
+        .btn-save:hover:not(:disabled) { background-color: #d97706; transform: scale(1.02); }
+        .disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+        input[type="text"] { background-color: #334155; border: 1px solid #475569; color: white; padding: 0.75rem; border-radius: 0.5rem; width: 100%; }
+        input:disabled { opacity: 0.6; cursor: not-allowed; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: #334155; color: #94a3b8; padding: 12px; text-align: right; font-size: 0.85rem; }
+        td { padding: 12px; border-bottom: 1px solid #334155; font-size: 0.95rem; }
+        tr:hover { background-color: #334155; }
+        .spinner { border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top: 3px solid white; width: 1.2rem; height: 1.2rem; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="p-4">
+
+<!-- Flash Messages -->
+<div id="flash-messages" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md space-y-2 px-4"></div>
+
+<div class="container-wrapper space-y-6" dir="ltr">
+    <!-- Top Navigation Bar -->
+    <div class="flex justify-between items-center w-full bg-gray-800 p-4 rounded-xl border border-gray-700 shadow-md flex-wrap gap-3">
+
+        <!-- Go to US Time Clock Report -->
+        <a href="{{ url_for('us_app.us_clock_in_out') }}" class="btn-base btn-nav flex items-center gap-2">
+            <span>🕒</span> <span>US Time Clock Report</span>
+        </a>
+    </div>
+
+    <!-- Main Header -->
+    <header class="text-center border-b border-gray-700 pb-6">
+        <h1 class="text-3xl font-bold text-indigo-400">US Digital Time Clock</h1>
+        <p class="text-gray-400 text-sm mt-1">QuickBill US Time &amp; Attendance System</p>
+    </header>
+
+    <!-- User Details Box -->
+    <div class="card p-4 md:p-6">
+        <h2 class="text-lg font-bold text-white mb-4 border-l-4 border-blue-500 pl-3">Employee Details</h2>
+        <input type="hidden" id="employee_id" value="{{ selected_employee_id }}">
+
+        <table class="w-full border-collapse border border-gray-700 text-sm">
+            <tr>
+                <td class="p-4 text-gray-400 text-lg font-semibold">Employee Name</td>
+                <td class="p-4 text-2xl font-bold text-white">{{ employee_name or '---' }}</td>
+            </tr>
+            <tr>
+                <td class="p-4 text-gray-400 text-lg font-semibold">SSN / Employee ID</td>
+                <td class="p-4 text-2xl font-bold text-indigo-400">{{ id_number or '---' }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Current Shift Status -->
+    <div class="card p-4 text-center border border-gray-700">
+        <input type="hidden" id="status-hidden" value="not_in_shift">
+        <p class="text-sm text-gray-400 uppercase tracking-wide">Current Status</p>
+        <p id="status-text" class="text-3xl font-extrabold text-red-400 mt-2">🔴 Off Shift</p>
+    </div>
+
+    <!-- Attendance Punch Card -->
+    <div class="card p-6 md:p-8">
+        <h2 class="text-xl font-bold text-white mb-6 border-l-4 border-indigo-500 pl-3">Shift Clock-In / Clock-Out</h2>
+        <div class="mb-6">
+            <label for="task" class="block text-sm font-medium text-gray-300 mb-2">Task / Project Description</label>
+            <input type="text" id="task" placeholder="e.g. Client Meeting, Software Development..." disabled>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button id="clock-in-btn" class="btn-base btn-clock-in">Clock In</button>
+            <button id="clock-out-btn" class="btn-base btn-clock-out disabled" disabled>Clock Out</button>
+            <button id="save-btn" class="btn-base btn-save disabled" disabled>Save Shift</button>
+        </div>
+        <div class="mt-8 grid grid-cols-2 gap-4 text-sm bg-gray-800 p-4 rounded-lg border border-gray-700">
+            <div>
+                <p class="text-gray-500">Clock-In Time</p>
+                <p id="start-time-display" class="text-lg text-green-400 font-mono">--:--</p>
+                <p id="start-loc-display" class="text-xs text-gray-600 mt-1"><span>Location:</span> <span>None</span></p>
+            </div>
+            <div>
+                <p class="text-gray-500">Clock-Out Time</p>
+                <p id="end-time-display" class="text-lg text-red-400 font-mono">--:--</p>
+                <p id="end-loc-display" class="text-xs text-gray-600 mt-1"><span>Location:</span> <span>None</span></p>
+            </div>
+        </div>
+        <input type="hidden" id="date">
+    </div>
+
+    <!-- Shift History -->
+    <div class="card p-6">
+        <h2 class="text-xl font-bold text-white mb-4 border-l-4 border-green-500 pl-3">Shift History</h2>
+        <div class="overflow-x-auto">
+            <table class="timesheet-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Shift Hours</th>
+                        <th>Task</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="timesheets-list">
+                    {% for t in timesheet_data %}
+                    <tr>
+                        <td>{{ t.date }}</td>
+                        <td>{{ t.startTime }} - {{ t.endTime }}</td>
+                        <td>{{ t.task }}</td>
+                        <td>{{ "%.2f"|format(t.totalHours) }} hrs</td>
+                        <td>✔</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-gray-500">No shift records to display.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const clockInBtn = document.getElementById("clock-in-btn");
+    const clockOutBtn = document.getElementById("clock-out-btn");
+    const saveBtn = document.getElementById("save-btn");
+    const taskInput = document.getElementById("task");
+    const statusHidden = document.getElementById("status-hidden");
+    const statusText = document.getElementById("status-text");
+    const startDisplay = document.getElementById("start-time-display");
+    const endDisplay = document.getElementById("end-time-display");
+    const empIdInput = document.getElementById("employee_id");
+
+    function getCurrentHHMM() {
+        const now = new Date();
+        return String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    }
+
+    function sendTime(actionType, extraPayload = {}) {
+        const payload = {
+            type: actionType,
+            employee_id: empIdInput ? empIdInput.value : "",
+            task: taskInput ? taskInput.value.trim() : "",
+            start_time: startDisplay ? startDisplay.textContent.trim() : "",
+            end_time: endDisplay ? endDisplay.textContent.trim() : "",
+            ...extraPayload,
+        };
+
+        return fetch("/us/api/record_time", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        })
+        .then(res => res.json())
+        .catch(err => {
+            console.error("Error sending US time stamp:", err);
+            return { ok: false };
+        });
+    }
+
+    if (clockInBtn) {
+        clockInBtn.addEventListener("click", () => {
+            const tNow = getCurrentHHMM();
+            if (startDisplay) startDisplay.textContent = tNow;
+            if (endDisplay) endDisplay.textContent = "--:--";
+
+            if (statusHidden) statusHidden.value = "in_shift";
+            if (statusText) {
+                statusText.textContent = "🟢 On Shift";
+                statusText.className = "text-3xl font-extrabold text-green-400 mt-2";
+            }
+
+            if (taskInput) taskInput.disabled = false;
+            if (clockOutBtn) {
+                clockOutBtn.disabled = false;
+                clockOutBtn.classList.remove("disabled");
+            }
+            clockInBtn.disabled = true;
+            clockInBtn.classList.add("disabled");
+
+            sendTime("START", { start_time: tNow });
+        });
+    }
+
+    if (clockOutBtn) {
+        clockOutBtn.addEventListener("click", () => {
+            const tNow = getCurrentHHMM();
+            if (endDisplay) endDisplay.textContent = tNow;
+
+            if (statusHidden) statusHidden.value = "not_in_shift";
+            if (statusText) {
+                statusText.textContent = "🔴 Off Shift";
+                statusText.className = "text-3xl font-extrabold text-red-400 mt-2";
+            }
+
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.classList.remove("disabled");
+            }
+            clockOutBtn.disabled = true;
+            clockOutBtn.classList.add("disabled");
+
+            sendTime("END", { end_time: tNow });
+        });
+    }
+
+    if (saveBtn) {
+        saveBtn.addEventListener("click", async () => {
+            const res = await sendTime("SAVE");
+            if (res && res.ok) {
+                alert("✅ US shift saved successfully!");
+                window.location.reload();
+            } else {
+                alert("❌ Error saving US shift.");
+            }
+        });
+    }
+});
+</script>
+
+<!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>

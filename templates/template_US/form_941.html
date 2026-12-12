@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRS Form 941 — Employer's Quarterly Federal Tax Return</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; color: #0f172a; }
+        .topbar { background: #0f172a; color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1050px; margin: 26px auto; padding: 0 18px; }
+        .subnav { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .subnav a { background: #fff; color: #1e3a8a; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; }
+        .subnav a.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+        .filter-bar { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 18px; margin-bottom: 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+        .filter-bar select, .filter-bar input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; font-weight: 600; }
+        .filter-bar button { background: #1e3a8a; color: #fff; border: none; padding: 8px 16px; border-radius: 5px; font-weight: 700; cursor: pointer; }
+        .sync-badge { margin-left: auto; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #dcfce7; color: #14532d; }
+        .f941-sheet { background: #fff; border: 2px solid #0f172a; border-radius: 6px; padding: 28px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+        .f941-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #0f172a; padding-bottom: 14px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .f941-header h1 { margin: 0; font-size: 24px; }
+        .quarter-box { border: 2px solid #0f172a; padding: 10px 14px; background: #f8fafc; border-radius: 4px; font-size: 14px; }
+        .quarter-box label { display: block; margin-bottom: 4px; font-weight: 600; }
+        .section-title { background: #1e3a8a; color: #fff; padding: 8px 14px; font-weight: 700; font-size: 14px; border-radius: 4px; margin: 20px 0 12px; text-transform: uppercase; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+        .field { display: flex; flex-direction: column; }
+        .field label { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase; }
+        .field input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 15px; font-weight: 600; }
+        .line-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; gap: 12px; flex-wrap: wrap; }
+        .line-num { background: #e2e8f0; color: #0f172a; font-weight: 700; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-right: 8px; }
+        .line-row input { width: 175px; text-align: right; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 15px; font-weight: 600; }
+        .line-row input[readonly] { background: #f8fafc; color: #0f172a; font-weight: 800; }
+        .balance-box { margin-top: 20px; padding: 16px 20px; border-radius: 6px; font-size: 18px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 2px solid #2563eb; color: #1e3a8a; }
+        .actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-print { background: #1d4ed8; color: #fff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        @media print {
+            .topbar, .subnav, .filter-bar, .actions { display: none !important; }
+            body { background: #fff; }
+            .f941-sheet { box-shadow: none; border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div><strong>🇺🇸 IRS Form 941</strong> — Employer's Quarterly Federal Tax Return</div>
+        <a href="/us">← Back to US Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="subnav">
+            <a href="/us/form-w2">Form W-2 (Employee Annual)</a>
+            <a href="/us/form-1099">Form 1099-NEC (Contractors)</a>
+            <a href="/us/form-941" class="active">Form 941 (Quarterly Employer)</a>
+        </div>
+
+        <form method="GET" action="/us/form-941" class="filter-bar">
+            <label><strong>Tax Year:</strong></label>
+            <input type="number" name="year" value="{{ f941.selected_year }}" style="width:90px;">
+
+            <label><strong>Quarter:</strong></label>
+            <select name="q">
+                <option value="1" {% if f941.selected_q == 1 %}selected{% endif %}>Q1 (Jan – Mar)</option>
+                <option value="2" {% if f941.selected_q == 2 %}selected{% endif %}>Q2 (Apr – Jun)</option>
+                <option value="3" {% if f941.selected_q == 3 %}selected{% endif %}>Q3 (Jul – Sep)</option>
+                <option value="4" {% if f941.selected_q == 4 %}selected{% endif %}>Q4 (Oct – Dec)</option>
+            </select>
+
+            <button type="submit">Load Quarter</button>
+
+            <span class="sync-badge" style="{% if not f941.has_db_data %}background:#fef9c3; color:#713f12;{% endif %}">
+                {% if f941.has_db_data %}
+                    ✅ Synced from {{ f941.check_count }} paycheck(s) in Q{{ f941.selected_q }}
+                {% else %}
+                    ℹ️ Sample Preview (No saved checks in Q{{ f941.selected_q }} {{ f941.selected_year }})
+                {% endif %}
+            </span>
+        </form>
+
+        <div class="f941-sheet">
+            <div class="f941-header">
+                <div>
+                    <div style="font-size:12px; font-weight:700; color:#475569;">Department of the Treasury — Internal Revenue Service</div>
+                    <h1>Form 941 &nbsp; Employer's QUARTERLY Federal Tax Return</h1>
+                </div>
+                <div class="quarter-box">
+                    <div style="font-weight:800; margin-bottom:6px;">Report for this Quarter of {{ f941.selected_year }}:</div>
+                    <label><input type="radio" name="quarter" {% if f941.selected_q == 1 %}checked{% endif %}> 1: January, February, March (Q1)</label>
+                    <label><input type="radio" name="quarter" {% if f941.selected_q == 2 %}checked{% endif %}> 2: April, May, June (Q2)</label>
+                    <label><input type="radio" name="quarter" {% if f941.selected_q == 3 %}checked{% endif %}> 3: July, August, September (Q3)</label>
+                    <label><input type="radio" name="quarter" {% if f941.selected_q == 4 %}checked{% endif %}> 4: October, November, December (Q4)</label>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="field">
+                    <label>Employer Identification Number (EIN)</label>
+                    <input type="text" value="{{ company.ein }}">
+                </div>
+                <div class="field">
+                    <label>Employer Legal Name</label>
+                    <input type="text" value="{{ company.name }}">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                    <label>Business Address (Street, City, State, ZIP)</label>
+                    <input type="text" value="{{ company.address }}">
+                </div>
+            </div>
+
+            <div class="section-title">Part 1: Answer these questions for this quarter</div>
+
+            <div class="line-row">
+                <div><span class="line-num">1</span> Number of employees who received wages, tips, or other compensation</div>
+                <input type="number" id="empCount" value="{{ f941.emp_count }}" style="width:120px;">
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">2</span> Wages, tips, and other compensation paid this quarter ($)</div>
+                <input type="number" step="0.01" id="line2" value="{{ '%.2f'|format(f941.line2) }}" oninput="syncWages()">
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">3</span> Federal income tax withheld from wages, tips, and other compensation ($)</div>
+                <input type="number" step="0.01" id="line3" value="{{ '%.2f'|format(f941.line3) }}" oninput="calc941()">
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">5a</span> Taxable Social Security wages ($) &nbsp;<small style="color:#475569;">(× 12.4% combined employee + employer)</small></div>
+                <input type="number" step="0.01" id="line5a_wages" value="{{ '%.2f'|format(f941.fica_wages) }}" oninput="calc941()">
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">5a(col2)</span> Social Security Tax (Line 5a × 0.124) ($)</div>
+                <input type="number" step="0.01" id="line5a_tax" readonly>
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">5c</span> Taxable Medicare wages &amp; tips ($) &nbsp;<small style="color:#475569;">(× 2.9% combined employee + employer)</small></div>
+                <input type="number" step="0.01" id="line5c_wages" value="{{ '%.2f'|format(f941.fica_wages) }}" oninput="calc941()">
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">5c(col2)</span> Medicare Tax (Line 5c × 0.029) ($)</div>
+                <input type="number" step="0.01" id="line5c_tax" readonly>
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">5e</span> Total Social Security and Medicare taxes (Line 5a + Line 5c) ($)</div>
+                <input type="number" step="0.01" id="line5e" readonly>
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">12</span> <strong>Total taxes after adjustments (Line 3 + Line 5e) ($)</strong></div>
+                <input type="number" step="0.01" id="line12" readonly>
+            </div>
+            <div class="line-row">
+                <div><span class="line-num">13</span> Total deposits for this quarter (EFTPS federal tax deposits made) ($)</div>
+                <input type="number" step="0.01" id="line13" value="{{ '%.2f'|format(f941.deposits) }}" oninput="calc941()">
+            </div>
+
+            <div class="balance-box" id="balanceBox">
+                <span id="balanceLabel">Line 14 / 15 — Balance Due / Overpayment:</span>
+                <span id="balanceAmount">$0.00</span>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn-print" onclick="window.print()">🖨️ Print Form 941 / Save PDF</button>
+                <button type="button" class="btn-print" style="background:#16a34a;" onclick="downloadOfficial941()">
+                    📥 Download Official IRS Form 941 PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function syncWages() {
+            const w = parseFloat(document.getElementById('line2').value) || 0;
+            document.getElementById('line5a_wages').value = w.toFixed(2);
+            document.getElementById('line5c_wages').value = w.toFixed(2);
+            calc941();
+        }
+
+        function calc941() {
+            const fedWithheld = parseFloat(document.getElementById('line3').value) || 0;
+            const ssWages = parseFloat(document.getElementById('line5a_wages').value) || 0;
+            const medWages = parseFloat(document.getElementById('line5c_wages').value) || 0;
+            const deposits = parseFloat(document.getElementById('line13').value) || 0;
+
+            const ssTax = ssWages * 0.124;
+            const medTax = medWages * 0.029;
+            const totalFica = ssTax + medTax;
+            const totalTax = fedWithheld + totalFica;
+
+            document.getElementById('line5a_tax').value = ssTax.toFixed(2);
+            document.getElementById('line5c_tax').value = medTax.toFixed(2);
+            document.getElementById('line5e').value = totalFica.toFixed(2);
+            document.getElementById('line12').value = totalTax.toFixed(2);
+
+            const box = document.getElementById('balanceBox');
+            const label = document.getElementById('balanceLabel');
+            const amt = document.getElementById('balanceAmount');
+
+            if (totalTax > deposits) {
+                const due = totalTax - deposits;
+                box.style.background = '#fee2e2';
+                box.style.borderColor = '#dc2626';
+                box.style.color = '#7f1d1d';
+                label.textContent = 'Line 14 — Balance Due to IRS (Pay via EFTPS):';
+                amt.textContent = '$' + due.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else {
+                const over = deposits - totalTax;
+                box.style.background = '#dcfce7';
+                box.style.borderColor = '#16a34a';
+                box.style.color = '#14532d';
+                label.textContent = 'Line 15 — Overpayment (Apply to next return or refund):';
+                amt.textContent = '$' + over.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        }
+
+        calc941();
+    </script>
+
+
+    <script>
+        function downloadOfficial941() {
+            const employerInputs = document.querySelectorAll('.grid-2 input');
+            const params = new URLSearchParams({
+                ein: employerInputs[0].value,
+                employer_name: employerInputs[1].value,
+                address: employerInputs[2].value,
+                emp_count: document.getElementById('empCount').value,
+                line2: document.getElementById('line2').value,
+                line3: document.getElementById('line3').value,
+                line5a_wages: document.getElementById('line5a_wages').value,
+                line5a_tax: document.getElementById('line5a_tax').value,
+                line5c_wages: document.getElementById('line5c_wages').value,
+                line5c_tax: document.getElementById('line5c_tax').value,
+                line5e: document.getElementById('line5e').value,
+                line12: document.getElementById('line12').value,
+                line13: document.getElementById('line13').value
+            });
+            window.location.href = '/us/official-pdf/f941?' + params.toString();
+        }
+    </script>
+
+</body>
+</html>

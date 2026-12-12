@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check #{{ check.check_number }} — {{ check.employee_name }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #e2e8f0; margin: 0; color: #0f172a; }
+        .topbar { background: #0f172a; color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: #93c5fd; text-decoration: none; font-weight: 600; margin-left: 16px; }
+        .btn-print { background: #16a34a; color: #fff; border: none; padding: 9px 18px; border-radius: 5px; font-weight: 700; cursor: pointer; font-size: 14px; }
+        .page { max-width: 850px; margin: 24px auto; background: #fff; padding: 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.12); border-radius: 6px; }
+
+        /* TOP CHECK FACE */
+        .check-face {
+            border: 2px solid #1e3a8a;
+            border-radius: 8px;
+            padding: 22px 26px;
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            position: relative;
+        }
+        .check-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+        .payer-info strong { font-size: 16px; display: block; color: #0f172a; }
+        .payer-info span { font-size: 12px; color: #475569; display: block; }
+        .check-num-date { text-align: right; }
+        .check-num { font-size: 18px; font-weight: 800; color: #1e3a8a; margin-bottom: 8px; }
+        .date-line { font-size: 14px; border-bottom: 1px solid #0f172a; padding-bottom: 2px; min-width: 140px; display: inline-block; text-align: center; font-weight: 600; }
+
+        .pay-order-row { display: flex; align-items: flex-end; gap: 12px; margin: 18px 0 14px; }
+        .pay-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #334155; width: 85px; line-height: 1.2; }
+        .payee-line { flex: 1; border-bottom: 1.5px solid #0f172a; font-size: 18px; font-weight: 700; padding: 0 8px 3px; }
+        .amount-box { border: 2px solid #0f172a; background: #fff; padding: 6px 12px; font-size: 18px; font-weight: 800; min-width: 130px; text-align: right; }
+
+        .words-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 22px; }
+        .words-line { flex: 1; border-bottom: 1.5px solid #0f172a; font-size: 14px; font-weight: 600; padding: 0 8px 3px; }
+        .dollars-tag { font-size: 13px; font-weight: 700; color: #334155; }
+
+        .check-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 24px; gap: 24px; }
+        .memo-box { flex: 1; font-size: 13px; border-bottom: 1px solid #0f172a; padding-bottom: 3px; }
+        .sig-box { width: 260px; text-align: center; }
+        .sig-line { border-bottom: 1.5px solid #0f172a; height: 28px; margin-bottom: 4px; font-family: 'Brush Script MT', cursive; font-size: 22px; color: #1e3a8a; }
+        .sig-label { font-size: 11px; color: #475569; text-transform: uppercase; font-weight: 600; }
+
+        .micr-line {
+            margin-top: 18px;
+            padding-top: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        .perforation { border-top: 2px dashed #94a3b8; margin: 24px 0; position: relative; text-align: center; }
+        .perforation span { background: #fff; padding: 0 10px; font-size: 11px; color: #64748b; position: relative; top: -9px; }
+
+        /* VOUCHER STUB */
+        .voucher { border: 1px solid #cbd5e1; border-radius: 6px; padding: 16px; margin-bottom: 16px; font-size: 13px; }
+        .voucher-head { display: flex; justify-content: space-between; font-weight: 700; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th.num, td.num { text-align: right; }
+
+        @media print {
+            .topbar { display: none !important; }
+            body { background: #fff; }
+            .page { box-shadow: none; margin: 0; max-width: 100%; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div><strong>🇺🇸 Business Check &amp; Paystub Voucher</strong> — Check #{{ check.check_number }}</div>
+        <div>
+            <button type="button" class="btn-print" onclick="window.print()">🖨️ Print Check Now</button>
+            <a href="/us/paystub">← Back to Paystub</a>
+            <a href="/us">Dashboard</a>
+        </div>
+    </div>
+
+    <div class="page">
+        <!-- PART 1: OFFICIAL US CHECK -->
+        <div class="check-face">
+            <div class="check-top">
+                <div class="payer-info">
+                    <strong>{{ company.name }}</strong>
+                    <span>{{ company.address }}</span>
+                    <span>EIN: {{ company.ein }}</span>
+                </div>
+                <div class="check-num-date">
+                    <div class="check-num">CHECK NO. {{ check.check_number }}</div>
+                    <div>DATE: <span class="date-line">{{ check.pay_date }}</span></div>
+                </div>
+            </div>
+
+            <div class="pay-order-row">
+                <div class="pay-label">Pay to the<br>Order of</div>
+                <div class="payee-line">{{ check.employee_name }}</div>
+                <div class="amount-box">${{ "{:,.2f}".format(check.net_pay) }}</div>
+            </div>
+
+            <div class="words-row">
+                <div class="words-line">{{ check.net_pay_words }}</div>
+                <div class="dollars-tag">DOLLARS</div>
+            </div>
+
+            <div class="check-bottom">
+                <div class="memo-box"><strong>MEMO:</strong> {{ check.memo }} (Pay Period: {{ check.pay_frequency | capitalize }})</div>
+                <div class="sig-box">
+                    <div class="sig-line">{{ company.name }}</div>
+                    <div class="sig-label">Authorized Signature</div>
+                </div>
+            </div>
+
+            <div class="micr-line">
+                ⑆061000104⑆ &nbsp; ⑈000123456789⑈ &nbsp; {{ "%04d"|format(check.check_number) }}
+            </div>
+        </div>
+
+        <div class="perforation"><span>✂ DETACH CHECK ABOVE — KEEP PAYSTUB VOUCHER FOR YOUR RECORDS</span></div>
+
+        <!-- PART 2: EMPLOYEE & EMPLOYER PAYSTUB VOUCHER -->
+        <div class="voucher">
+            <div class="voucher-head">
+                <span>EARNINGS &amp; WITHHOLDING STATEMENT — {{ check.employee_name }}</span>
+                <span>Check #{{ check.check_number }} | Date: {{ check.pay_date }} | YTD Gross: ${{ "{:,.2f}".format(ytd_gross) }}</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th class="num">Current ($)</th>
+                        <th class="num">Year-to-Date ($)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Gross Wages / Salary</td>
+                        <td class="num">${{ "{:,.2f}".format(check.gross_pay) }}</td>
+                        <td class="num">${{ "{:,.2f}".format(ytd_gross) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Federal Income Tax Withheld (IRS)</td>
+                        <td class="num">-${{ "{:,.2f}".format(check.federal_withholding) }}</td>
+                        <td class="num">-${{ "{:,.2f}".format(ytd_fed) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Social Security Tax (OASDI 6.2%)</td>
+                        <td class="num">-${{ "{:,.2f}".format(check.social_security) }}</td>
+                        <td class="num">-${{ "{:,.2f}".format(ytd_ss) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Medicare Tax (1.45%)</td>
+                        <td class="num">-${{ "{:,.2f}".format(check.medicare) }}</td>
+                        <td class="num">-${{ "{:,.2f}".format(ytd_med) }}</td>
+                    </tr>
+                    <tr>
+                        <td>State Income Tax</td>
+                        <td class="num">-${{ "{:,.2f}".format(check.state_tax) }}</td>
+                        <td class="num">-${{ "{:,.2f}".format(ytd_state) }}</td>
+                    </tr>
+                    <tr style="font-weight:800; background:#f8fafc;">
+                        <td>NET CHECK AMOUNT PAID</td>
+                        <td class="num">${{ "{:,.2f}".format(check.net_pay) }}</td>
+                        <td class="num">${{ "{:,.2f}".format(ytd_net) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

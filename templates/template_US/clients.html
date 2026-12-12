@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US User &amp; Access Management — QuickBill US</title>
+    <link rel="icon" href="data:,">
+
+    <style>
+        body { font-family: Arial, sans-serif; direction: rtl; background: #111; color: #eee; }
+        h2 { text-align: center; margin-top: 20px; }
+        table { width: 95%; margin: 20px auto; border-collapse: collapse; background: #1e1e1e; }
+        th, td { border: 1px solid #444; padding: 8px; text-align: center; }
+        th { background: #333; }
+        .controls-row {
+            width: 95%;
+            margin: 10px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-button, .delete-button, .print-button, .renew-button, .reset-link-button {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-button { background: #555; color: #fff; }
+        .delete-button { background: #b00020; color: #fff; }
+        .print-button { background: #1976d2; color: #fff; }
+        .renew-button { background: #388e3c; color: #fff; }
+        .reset-link-button { background: #7b1fa2; color: #fff; margin-top: 4px; }
+        .active { color: #4caf50; font-weight: bold; }
+        .expired { color: #f44336; font-weight: bold; }
+        .select-box { transform: scale(1.2); }
+    </style>
+</head>
+<body>
+
+<h2 dir="ltr">Registered Company Users</h2>
+
+<div class="controls-row" dir="ltr">
+
+    <a href="{{ url_for('us_app.us_dashboard') }}" class="back-button">
+        ⬅️ Back to US Dashboard
+    </a>
+
+    <form id="delete-form" method="POST" action="{{ url_for('us_app.us_delete_selected_users') }}"
+          onsubmit="return confirm('Are you sure you want to delete the selected users?');">
+        <button type="submit" class="delete-button">
+            🗑️ Delete Selected
+        </button>
+    </form>
+
+    <button type="button" onclick="window.print()" class="print-button">
+        🖨️ Print List
+    </button>
+
+</div>
+
+<table dir="ltr">
+    <thead>
+        <tr>
+            <th><input type="checkbox" id="select-all"></th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Created Date</th>
+            <th>Last Login</th>
+            <th>Access Status</th>
+            <th>Time Left (Sec)</th>
+            <th>Manage Access</th>
+            <th>Manage Role</th>
+            <th>Password Reset Link</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for user in users %}
+        {% set sec_left = user.seconds_left() if user.seconds_left is callable else user.seconds_left %}
+        {% set is_blocked = (not user.is_active) or (user.is_approved is sameas false) or (sec_left is not none and sec_left == 0) %}
+        <tr>
+            <td>
+                <input type="checkbox" name="delete_ids" value="{{ user.id }}"
+                       class="select-box" form="delete-form">
+            </td>
+
+            <td>{{ user.username or user.email }}</td>
+
+            <td>{{ user.email }}</td>
+
+            <td style="text-transform: capitalize;">{{ user.role or 'manager' }}</td>
+
+            <td>
+                {% if user.created_at %}
+                    {{ user.created_at.strftime('%m/%d/%Y %H:%M') if user.created_at is not string else user.created_at }}
+                {% else %}
+                    Not Available
+                {% endif %}
+            </td>
+
+            <td>
+                {% if user.last_login %}
+                    {{ user.last_login.strftime('%m/%d/%Y %H:%M') if user.last_login is not string else user.last_login }}
+                {% else %}
+                    Never Logged In
+                {% endif %}
+            </td>
+
+            <td class="{{ 'expired' if is_blocked else 'active' }}">
+                {{ 'Blocked / Expired' if is_blocked else 'Active' }}
+            </td>
+
+            <td>
+                {% if sec_left is not none and sec_left > 0 %}
+                    {{ sec_left }}
+                {% elif sec_left == 0 %}
+                    Expired
+                {% else %}
+                    Unlimited
+                {% endif %}
+            </td>
+
+            <td>
+                <form method="POST" action="{{ url_for('us_app.us_update_access') }}">
+                    <input type="hidden" name="email" value="{{ user.email }}">
+                    <input type="hidden" name="company_id" value="{{ user.company_id if user.company_id else '' }}">
+
+                    <select name="status">
+                        <option value="active" {% if not is_blocked %}selected{% endif %}>Active</option>
+                        <option value="blocked" {% if is_blocked %}selected{% endif %}>Blocked</option>
+                    </select>
+
+                    <select name="duration">
+                        <option value="">Unlimited</option>
+                        <option value="900">15 Minutes</option>
+                        <option value="1800">30 Minutes</option>
+                        <option value="3600">1 Hour</option>
+                        <option value="43200">12 Hours</option>
+                        <option value="86400">1 Day</option>
+                        <option value="604800">1 Week</option>
+                        <option value="2592000">1 Month</option>
+                        <option value="31536000">1 Year</option>
+                    </select>
+
+                    <button type="submit" class="renew-button">
+                        Update
+                    </button>
+                </form>
+            </td>
+
+            <td>
+                <form method="POST" action="{{ url_for('us_app.us_update_role') }}">
+                    <input type="hidden" name="email" value="{{ user.email }}">
+                    <input type="hidden" name="company_id" value="{{ user.company_id if user.company_id else '' }}">
+                    
+                    <select name="role" onchange="this.form.submit()">
+                        <option value="manager" {% if user.role == 'manager' %}selected{% endif %}>Manager</option>
+                        <option value="customer" {% if user.role == 'customer' %}selected{% endif %}>Customer</option>
+                        <option value="employee" {% if user.role == 'employee' %}selected{% endif %}>Employee</option>
+                        {% if session.get('owner_access') or session.get('role') == 'owner' %}
+                        <option value="owner" {% if user.role == 'owner' %}selected{% endif %}>Owner</option>
+                        {% endif %}
+                    </select>
+                </form>
+            </td>
+
+            <td>
+                <form method="POST" action="{{ url_for('us_app.us_send_reset_link') }}">
+                    <input type="hidden" name="email" value="{{ user.email }}">
+                    <input type="hidden" name="company_id" value="{{ user.company_id if user.company_id else '' }}">                    
+                    <button type="submit" class="reset-link-button">
+                        Send Password Link
+                    </button>
+                </form>
+            </td>
+
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+document.getElementById('select-all').addEventListener('change', function (event) {
+    event.stopPropagation(); 
+
+    const checked = this.checked;
+    document.querySelectorAll('.select-box').forEach(cb => {
+        cb.checked = checked;
+    });
+});
+</script>
+
+    <!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>

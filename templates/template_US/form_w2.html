@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRS Form W-2 — Wage and Tax Statement</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; color: #0f172a; }
+        .topbar { background: #0f172a; color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1050px; margin: 26px auto; padding: 0 18px; }
+        .subnav { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .subnav a { background: #fff; color: #1e3a8a; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; }
+        .subnav a.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+        .filter-bar { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 18px; margin-bottom: 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+        .filter-bar select, .filter-bar input { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; font-weight: 600; }
+        .filter-bar button { background: #1e3a8a; color: #fff; border: none; padding: 8px 16px; border-radius: 5px; font-weight: 700; cursor: pointer; }
+        .sync-badge { margin-left: auto; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #dcfce7; color: #14532d; }
+        .w2-sheet { background: #fff; border: 2px solid #0f172a; border-radius: 6px; padding: 26px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+        .w2-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+        .w2-header h1 { margin: 0; font-size: 24px; }
+        .year-badge { border: 2px solid #0f172a; padding: 6px 16px; font-size: 22px; font-weight: 800; background: #f8fafc; }
+        .w2-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; }
+        .w2-box { border: 1px solid #64748b; border-radius: 4px; padding: 10px 12px; background: #fff; }
+        .w2-box.span-2 { grid-column: span 2; }
+        .w2-box label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 5px; text-transform: uppercase; }
+        .w2-box input { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 15px; font-weight: 600; }
+        .w2-box input.money { text-align: right; }
+        .actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-print { background: #1d4ed8; color: #fff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-auto { background: #0f172a; color: #fff; border: none; padding: 12px 20px; font-size: 15px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+        @media (max-width: 650px) { .w2-box.span-2 { grid-column: span 1; } }
+        @media print {
+            .topbar, .subnav, .filter-bar, .actions { display: none !important; }
+            body { background: #fff; }
+            .w2-sheet { box-shadow: none; border: 1px solid #000; }
+            input { border: none !important; background: transparent !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div><strong>🇺🇸 IRS Form W-2</strong> — Annual Employee Wage &amp; Tax Statement</div>
+        <a href="/us">← Back to US Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="subnav">
+            <a href="/us/form-w2" class="active">Form W-2 (Employee Annual)</a>
+            <a href="/us/form-1099">Form 1099-NEC (Contractors)</a>
+            <a href="/us/form-941">Form 941 (Quarterly Employer)</a>
+        </div>
+
+        <form method="GET" action="/us/form-w2" class="filter-bar">
+            <label><strong>Tax Year:</strong></label>
+            <input type="number" name="year" value="{{ w2.selected_year }}" style="width:90px;">
+
+            <label><strong>Employee:</strong></label>
+            {% if w2.employee_names %}
+            <select name="employee">
+                {% for name in w2.employee_names %}
+                <option value="{{ name }}" {% if name == w2.selected_emp %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+            {% else %}
+            <input type="text" name="employee" value="{{ w2.selected_emp or 'John M. Doe' }}" placeholder="Employee Name">
+            {% endif %}
+
+            <button type="submit">Load Annual W-2</button>
+
+            <span class="sync-badge" style="{% if not w2.has_db_data %}background:#fef9c3; color:#713f12;{% endif %}">
+                {% if w2.has_db_data %}
+                    ✅ Synced from {{ w2.check_count }} saved paycheck(s)
+                {% else %}
+                    ℹ️ Sample Preview (No saved checks for {{ w2.selected_year }} yet)
+                {% endif %}
+            </span>
+        </form>
+
+        {% set saved_w4 = session.get('us_w4_profile', {}) %}
+        <div class="w2-sheet">
+            <div class="w2-header">
+                <div>
+                    <div style="font-size:12px; font-weight:700; color:#475569;">Department of the Treasury — Internal Revenue Service</div>
+                    <h1>Form W-2 &nbsp; Wage and Tax Statement</h1>
+                </div>
+                <div class="year-badge">{{ w2.selected_year }}</div>
+            </div>
+
+            <div class="w2-grid">
+                <div class="w2-box">
+                    <label>a. Employee's Social Security Number</label>
+                    <input type="text" value="{{ saved_w4.get('ssn') or w2.ssn }}">
+                </div>
+                <div class="w2-box">
+                    <label>b. Employer Identification Number (EIN)</label>
+                    <input type="text" value="{{ company.ein }}">
+                </div>
+                <div class="w2-box">
+                    <label>1. Wages, tips, other compensation ($)</label>
+                    <input type="number" step="0.01" class="money" id="box1" value="{{ '%.2f'|format(w2.box1) }}" oninput="autoCalcW2()">
+                </div>
+                <div class="w2-box">
+                    <label>2. Federal income tax withheld ($)</label>
+                    <input type="number" step="0.01" class="money" id="box2" value="{{ '%.2f'|format(w2.box2) }}">
+                </div>
+
+                <div class="w2-box span-2">
+                    <label>c. Employer's Name, Address, and ZIP Code</label>
+                    <input type="text" value="{{ company.name }} — {{ company.address }}">
+                </div>
+                <div class="w2-box">
+                    <label>3. Social security wages ($)</label>
+                    <input type="number" step="0.01" class="money" id="box3" value="{{ '%.2f'|format(w2.box3) }}" oninput="autoCalcW2()">
+                </div>
+                <div class="w2-box">
+                    <label>4. Social security tax withheld (6.2%)</label>
+                    <input type="number" step="0.01" class="money" id="box4" value="{{ '%.2f'|format(w2.box4) }}">
+                </div>
+
+                <div class="w2-box span-2">
+                    <label>e / f. Employee's Full Name &amp; Address</label>
+                    <input type="text" value="{{ w2.selected_emp or ((saved_w4.get('first_name', '') ~ ' ' ~ saved_w4.get('last_name', '')).strip()) or 'John M. Doe' }} — {{ w2.emp_address or (saved_w4.get('address', '742 Evergreen Terrace') ~ ', ' ~ saved_w4.get('city_state_zip', 'Miami, FL 33132')) }}">
+                </div>
+                <div class="w2-box">
+                    <label>5. Medicare wages and tips ($)</label>
+                    <input type="number" step="0.01" class="money" id="box5" value="{{ '%.2f'|format(w2.box5) }}" oninput="autoCalcW2()">
+                </div>
+                <div class="w2-box">
+                    <label>6. Medicare tax withheld (1.45%)</label>
+                    <input type="number" step="0.01" class="money" id="box6" value="{{ '%.2f'|format(w2.box6) }}">
+                </div>
+
+                <div class="w2-box">
+                    <label>12a. Code D — 401(k) Deferrals ($)</label>
+                    <input type="number" step="0.01" class="money" id="box12" value="{{ '%.2f'|format(w2.box12) }}">
+                </div>
+                <div class="w2-box">
+                    <label>15. State &amp; Employer's State ID</label>
+                    <input type="text" value="FL / {{ company.ein }}">
+                </div>
+                <div class="w2-box">
+                    <label>16. State wages, tips, etc. ($)</label>
+                    <input type="number" step="0.01" class="money" id="box16" value="{{ '%.2f'|format(w2.box16) }}">
+                </div>
+                <div class="w2-box">
+                    <label>17. State income tax withheld ($)</label>
+                    <input type="number" step="0.01" class="money" id="box17" value="{{ '%.2f'|format(w2.box17) }}">
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn-auto" onclick="syncFromBox1()">🔄 Recalculate FICA from Box 1</button>
+                <button type="button" class="btn-print" onclick="window.print()">🖨️ Print Form W-2 / Save PDF</button>
+                <button type="button" class="btn-print" style="background:#16a34a;" onclick="downloadOfficialW2()">
+                    📥 Download Official IRS Form W-2 PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        function autoCalcW2() {
+            const ssWages = Math.min(parseFloat(document.getElementById('box3').value) || 0, 184500);
+            const medWages = parseFloat(document.getElementById('box5').value) || 0;
+            document.getElementById('box4').value = (ssWages * 0.062).toFixed(2);
+            document.getElementById('box6').value = (medWages * 0.0145).toFixed(2);
+        }
+
+        function syncFromBox1() {
+            const w1 = parseFloat(document.getElementById('box1').value) || 0;
+            document.getElementById('box3').value = w1.toFixed(2);
+            document.getElementById('box5').value = w1.toFixed(2);
+            document.getElementById('box16').value = w1.toFixed(2);
+            autoCalcW2();
+        }
+    </script>
+
+    <script>
+        function downloadOfficialW2() {
+            const inputs = document.querySelectorAll('.w2-grid input');
+            const params = new URLSearchParams({
+                ssn: inputs[0].value,
+                ein: inputs[1].value,
+                box1: document.getElementById('box1').value,
+                box2: document.getElementById('box2').value,
+                employer_name_address: inputs[4].value,
+                box3: document.getElementById('box3').value,
+                box4: document.getElementById('box4').value,
+                employee_name: inputs[7].value.split('—')[0].trim(),
+                employee_address: (inputs[7].value.split('—')[1] || '').trim(),
+                box5: document.getElementById('box5').value,
+                box6: document.getElementById('box6').value,
+                box16: document.getElementById('box16').value,
+                box17: document.getElementById('box17').value
+            });
+            window.location.href = '/us/official-pdf/fw2?' + params.toString();
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US Time Clock Report — QuickBill US</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='Clockstyles.css') }}">
+
+<style>
+/* === Minimal Midnight Blue Background Only (White Card Headers & Labels Stay Dark) === */
+html, body {
+  background: #071022 !important;
+  background-color: #071022 !important;
+}
+
+  /* White text ONLY for labels & headings sitting directly on the dark page background */
+  body label:not([style*="background-color"]),
+  body h1:not([style*="background-color"]),
+  body h2:not([style*="background-color"]),
+  body h3:not([style*="background-color"]),
+  body h4:not([style*="background-color"]),
+  .main-title {
+    color: #FFFFFF !important;
+  }
+
+  /* Keep dark text on labels/headers that have light inline backgrounds (lightyellow, #F0F0F0, lightgreen) */
+  label[style*="background-color"],
+  div[style*="background-color: lightgreen"],
+  div[style*="background-color: lightyellow"] {
+    color: #111827 !important;
+  }
+
+  /* Keep all table headers, inputs & hours table cells readable with dark text */
+  th, thead th, table th,
+  input, select, textarea,
+  #hours-table tbody td,
+  #hours-table tbody td input,
+  table tbody td {
+    color: #111827 !important;
+  }
+
+  /* Restore original Salary Payslip (#employeeDataContainersalarySection) backgrounds & dark readable text */
+  #employeeDataContainersalarySection,
+  #employeeDataContainersalarySection *:not([style*="color"]) {
+    color: #111827 !important;
+  }
+
+  /* Clean white background when printing */
+  @media print {
+    html, body {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    body label, body h1, body h2, body h3, .main-title {
+      color: #000000 !important;
+    }
+  }
+
+  /* Popup Hide Yearly overlay */
+  .section {
+    display: none;
+    margin: 15px 0;
+  }
+</style>
+</head>
+
+<form method="GET" action="{{ url_for('us_app.us_clock_in_out') }}" id="reloadForm">
+  <div id="popup">
+    <div id="popupContent">
+
+    <h2 class="title">US Employee Time Clock Report</h2>
+
+    <input type="hidden" id="employee_id" name="employee_id" value="{{ selected_employee_id }}">
+    <input type="hidden" id="employee_name" name="employee_name" value="{{ form_data.get('employee_name', '') if form_data else '' }}">
+
+    <!-- Employee Name Dropdown -->
+    <label for="employee_select" style="display: inline-block !important; width: 2.5cm; font-weight: bold; text-align: center; white-space: nowrap; height: 0.5cm; font-size: 16px;">Employee:</label>
+        
+    <select id="employee_select" onchange="document.getElementById('employee_id').value = this.value; document.getElementById('reloadForm').submit();" 
+            style="display: inline-block !important; width: 4.5cm; font-weight: bold; font-size: 15px; background-color: lightyellow; text-align: center; white-space: nowrap; border: 1px solid black; outline: 1px solid black; height: 0.55cm;">
+        <option value="">Select Employee</option>
+        {% for emp in employees %}
+            {% set emp_val = (emp.local_id if (emp.local_id is not none and emp.local_id != '') else emp.id) %}
+            <option value="{{ emp_val }}" {% if emp_val|string == selected_employee_id|string %}selected{% endif %}>
+                {{ emp.employee_name or emp.username or ('Employee #' ~ emp.id) }}
+            </option>
+        {% endfor %}
+    </select>
+
+    </div>
+  </div>
+</form>
+
+<div style="height: 0.1cm;"></div>
+
+<div class="top-controls-row" dir="ltr">
+  <!-- SSN / ID Number Unit Group -->
+  <div class="control-unit-group">
+    <label for="id_number">SSN / Tax ID:</label>
+    <input type="text" id="id_number" name="id_number" value="{{ form_data.get('id_number', '') if form_data else '' }}">
+  </div>
+
+  <!-- Month Selector Unit Group -->
+  <div class="control-unit-group">
+    <label for="employeeMonth">Select Month:</label>
+    <select id="employeeMonth" name="month" style="width: 115px !important; min-width: 115px !important; height: 24px !important; line-height: 22px !important; padding: 0 6px !important; font-size: 13px; box-sizing: border-box;">
+      {% set us_months = ['January','February','March','April','May','June','July','August','September','October','November','December'] %}
+      {% for i in range(1,13) %}
+        {% set val = "%02d"|format(i) %}
+        <option value="{{ val }}" {% if employeeMonth == val %}selected{% endif %}>
+          {{ us_months[i-1] }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Year Selector Unit Group -->
+  <div class="control-unit-group">
+    <label for="employeeYear">Select Year:</label>
+    <select id="employeeYear" name="year">
+      {% for year in years or [2026, 2025, 2024] %}
+        <option value="{{ year }}" {% if employeeYear == year|string or employeeYear == year %}selected{% endif %}>{{ year }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('us_app.us_clock_in_out') }}" onsubmit="return saveClockMonthsHours(event);">
+  <input type="hidden" name="form_type" value="save_clock_hours_form">
+  <input type="hidden" id="hours_table_json" name="hours_table_json" />
+
+  <input type="hidden" name="employee_id" value="{{ selected_employee_id }}">
+  <input type="hidden" name="employeeMonth" value="{{ employeeMonth }}">
+  <input type="hidden" name="employeeYear" value="{{ employeeYear }}">
+
+  <table id="hours-table" border="1" style="border-collapse:collapse; margin-top:10px;" dir="ltr">
+    <thead>
+      <tr style="background-color:lightblue; height:0.5cm;">
+        <th style="width:2.5cm; height:0.5cm; text-align:center; font-weight:bold;">Day</th>
+        <th style="width:2.5cm; height:0.5cm; text-align:center; font-weight:bold;">Date</th>
+        <th style="width:2.5cm; height:0.5cm; text-align:center; font-weight:bold;">Weekend</th>
+        <th style="width:2.5cm; height:0.5cm; text-align:center; font-weight:bold;">Holiday</th>
+        <th style="width:2.5cm; height:0.5cm; text-align:center; font-weight:bold;">Clock In</th>
+        <th style="width:2.5cm; height:0.5cm; text-align:center; font-weight:bold;">Clock Out</th>
+        <th style="width:4.0cm; text-align:center; font-weight:bold;">Task / Notes</th>
+        <th style="width:2.5cm; text-align:center; font-weight:bold;">Total Hours</th>
+      </tr>
+    </thead>
+    <tbody id="table-body">
+      <!-- Dynamic rows go here -->
+    </tbody>
+  </table>
+</form>
+
+<!-- Button Section -->
+<div class="global-action-bar" dir="ltr" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; position: relative; z-index: 10;">
+
+  <!-- Go to US Dashboard Button -->    
+  {% if session.get('role') != 'employee' %}
+  <a href="{{ url_for('us_app.us_dashboard') }}" style="text-decoration: none;">
+    <button type="button" class="btn-action btn-nav">
+      Back to US Dashboard
+    </button>
+  </a>
+  {% endif %}
+
+  <!-- Save Clock Hours Button -->
+  <button type="button" onclick="saveClockMonthsHours(event)" class="btn-action btn-save" style="cursor: pointer;">
+    💾 Save Hours
+  </button>
+
+  <!-- Print Button -->
+  <button type="button" onclick="window.print()" class="btn-print">
+    🖨️ Print Time Report
+  </button>
+
+  <!-- Clear Data Form -->
+  {% if session.get('role') in ('manager', 'owner') or session.get('owner_access') == True %}
+  <form method="POST" action="{{ url_for('us_app.us_clear_clock_display') }}" style="margin: 0;">
+    <button type="submit" class="btn-action btn-clear-data">
+      🗑️ Clear Data
+    </button>
+  </form>
+  {% else %}
+  <form method="POST" action="{{ url_for('logout') }}" style="margin: 0;">
+    <button type="submit" class="btn-action btn-clear-data">
+      🚪 Logout
+    </button>
+  </form>
+  {% endif %}
+
+  <!-- Timesheet Manage -->
+  <a href="{{ url_for('us_app.us_timesheet') }}" style="text-decoration: none;">
+    <button type="button" class="btn-action btn-timesheet">
+      🕒 US Timesheet Clock
+    </button>
+  </a>
+
+  <!-- IRS Form W-4 Button (Replaces Israeli Form 101) -->
+  <a href="/us/form-w4" style="text-decoration: none;">
+    <button type="button" class="btn-action btn-nav" style="cursor: pointer;">
+      📝 IRS Form W-4
+    </button>
+  </a>
+
+</div>
+
+
+
+<script>
+// Function to format the input time (HH:MM)
+function formatTime(input) {
+  let value = input.value.replace(/\D/g, '');
+  let hours, minutes;
+
+  if (value.length === 3) {
+    hours = parseInt(value.slice(0, 1), 10);
+    minutes = parseInt(value.slice(1), 10);
+  } else if (value.length === 4) {
+    hours = parseInt(value.slice(0, 2), 10);
+    minutes = parseInt(value.slice(2), 10);
+  } else {
+    input.value = value;
+    return;
+  }
+
+  if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
+    input.value = hours + ':' + minutes.toString().padStart(2, '0');
+  } else {
+    input.value = value;
+  }
+}
+
+function enforceMaxLength(input) {
+  if (input.value.length > 5) {
+    input.value = input.value.slice(0, 5);
+  }
+}
+
+// US Date Helper (MM/DD/YYYY)
+function getDayIndexUS(usDateStr) {
+  const [month, day, year] = usDateStr.split('/');
+  const dateObj = new Date(year, month - 1, day);
+  return dateObj.getDay(); // 0 = Sunday, 6 = Saturday
+}
+
+function isWeekendUS(usDateStr) {
+  const idx = getDayIndexUS(usDateStr);
+  return idx === 0 || idx === 6;
+}
+
+// Dynamic Official US Federal Holidays for ANY Year
+function getUSFederalHolidayName(year, month, day) {
+  const y = parseInt(year, 10);
+  const m = parseInt(month, 10);
+  const d = parseInt(day, 10);
+  const dateObj = new Date(y, m - 1, d);
+  const dow = dateObj.getDay(); // 0=Sun .. 6=Sat
+
+  // Fixed Federal Holidays
+  if (m === 1 && d === 1) return "New Year's Day";
+  if (m === 6 && d === 19) return "Juneteenth";
+  if (m === 7 && d === 4) return "Independence Day";
+  if (m === 11 && d === 11) return "Veterans Day";
+  if (m === 12 && d === 25) return "Christmas Day";
+
+  // Floating Monday Holidays
+  if (m === 1 && dow === 1 && d >= 15 && d <= 21) return "MLK Jr. Day";
+  if (m === 2 && dow === 1 && d >= 15 && d <= 21) return "Presidents' Day";
+  if (m === 5 && dow === 1 && d >= 25) return "Memorial Day";
+  if (m === 9 && dow === 1 && d <= 7) return "Labor Day";
+  if (m === 10 && dow === 1 && d >= 8 && d <= 14) return "Columbus Day";
+
+  // 4th Thursday in November: Thanksgiving
+  if (m === 11 && dow === 4 && d >= 22 && d <= 28) return "Thanksgiving";
+
+  return "";
+}
+
+let isUpdateDaysRunning = false;
+
+async function updateDays() {
+  if (isUpdateDaysRunning) return;
+  isUpdateDaysRunning = true;
+
+  try {
+    const employeeIdEl = document.getElementById('employee_id');
+    const employeeId = employeeIdEl ? employeeIdEl.value : '';
+    const month = document.getElementById('employeeMonth').value.padStart(2, '0');
+    const year = document.getElementById('employeeYear').value;
+    const tbody = document.getElementById('table-body');
+
+    if (!employeeId || employeeId === "" || employeeId === "null") {
+      if (tbody) tbody.innerHTML = '';
+      isUpdateDaysRunning = false;
+      return;
+    }
+
+    if (tbody) tbody.innerHTML = '';
+
+    const daysInMonth = new Date(year, month, 0).getDate();
+
+    const response = await fetch(`/us/api/report_data/${year}/${month}?employee_id=${employeeId}`);
+    const savedDataList = await response.json();
+
+    const savedDataMap = {};
+    if (Array.isArray(savedDataList)) {
+      savedDataList.forEach(item => {
+        savedDataMap[item.date] = item;
+      });
+    }
+
+    const dayNameFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateObj = new Date(year, month - 1, day);
+      const formattedDateUS = `${month}/${String(day).padStart(2, '0')}/${year}`;
+      const dayName = dayNameFormatter.format(dateObj);
+
+      const weekendFlag = isWeekendUS(formattedDateUS);
+      const holidayName = getUSFederalHolidayName(year, month, day);
+      const apiDateKey = `${year}-${month}-${String(day).padStart(2, '0')}`;
+
+      const dailyHours = savedDataMap[apiDateKey] || { start_time: '', end_time: '', task: '', totalHours: '0.0' };
+
+      const row = document.createElement('tr');
+      row.classList.add('small-row', 'row-height');
+      row.style.height = "0.5cm";
+
+      let cleanStart = (dailyHours.start_time && dailyHours.start_time.trim() !== "" && dailyHours.start_time !== "None") ? dailyHours.start_time.trim() : "00:00";
+      let cleanEnd   = (dailyHours.end_time && dailyHours.end_time.trim() !== "" && dailyHours.end_time !== "None") ? dailyHours.end_time.trim() : "00:00";
+
+      if (cleanStart.includes("T")) cleanStart = cleanStart.split("T").pop();
+      if (cleanEnd.includes("T"))   cleanEnd   = cleanEnd.split("T").pop();
+
+      cleanStart = cleanStart.substring(0, 5);
+      cleanEnd   = cleanEnd.substring(0, 5);
+
+      row.innerHTML = `
+        <td style="width:2.5cm; text-align:center; font-weight:bold;">${formattedDateUS}</td>
+        <td style="width:2.5cm; text-align:center; font-weight:bold;">${dayName}</td>
+        <td style="width:2.5cm; text-align:center; font-weight:bold;">${weekendFlag ? "Weekend" : ""}</td>
+        <td style="width:2.8cm; text-align:center; font-weight:bold;">${holidayName}</td>
+
+        <td style="width:2.5cm; text-align:center; font-weight:bold;">
+          <input type="text" class="start-time"
+                 maxlength="5"
+                 autocomplete="off"
+                 style="width:2.5cm; text-align:center; font-weight:bold;"
+                 oninput="enforceMaxLength(this); formatTime(this)"
+                 value="${cleanStart}">
+        </td>
+
+        <td style="width:2.5cm; text-align:center; font-weight:bold;">
+          <input type="text" class="end-time"
+                 maxlength="5"
+                 autocomplete="off"
+                 style="width:2.5cm; text-align:center; font-weight:bold;"
+                 oninput="enforceMaxLength(this); formatTime(this)"
+                 value="${cleanEnd}">
+        </td>
+
+        <td style="width:6cm; text-align:center; font-weight:bold;">
+          <input type="text" class="task-input"
+                 style="width:6cm; text-align:center; font-weight:bold;"
+                 value="${dailyHours.task || ''}">
+        </td>
+
+        <td style="width:2.5cm; text-align:center; font-weight:bold;">
+          <input type="text" class="totalHours-input"
+                 style="width:2.5cm; text-align:center; font-weight:bold;"
+                 value="${dailyHours.totalHours || '0.0'}">
+        </td>
+      `;
+
+      if (holidayName) {
+        row.style.backgroundColor = 'lightgreen';
+      } else if (weekendFlag) {
+        row.style.backgroundColor = 'lightblue';
+      } else {
+        row.style.backgroundColor = (day % 2 === 1) ? "lightyellow" : "#f2f2f2";
+      }
+
+      if (tbody) tbody.appendChild(row);
+    }
+  } catch (error) {
+    console.error("Error updating US days:", error);
+  } finally {
+    isUpdateDaysRunning = false;
+  }
+}
+
+if (document.getElementById('table-body')) {
+  document.getElementById('table-body').addEventListener('paste', function(e) {
+    e.preventDefault();
+    const clipboard = e.clipboardData || window.clipboardData;
+    const pastedData = clipboard.getData('Text');
+
+    const rows = pastedData.trim().split('\n');
+    const startInputs = document.querySelectorAll('.start-time');
+    const endInputs = document.querySelectorAll('.end-time');
+
+    rows.forEach((row, i) => {
+      const [start, end] = row.split('\t');
+      let cleanStart = start ? start.trim() : "00:00";
+      let cleanEnd   = end ? end.trim() : "00:00";
+
+      if (cleanStart.includes("T")) cleanStart = cleanStart.split("T").pop();
+      if (cleanEnd.includes("T"))   cleanEnd   = cleanEnd.split("T").pop();
+
+      if (startInputs[i]) startInputs[i].value = cleanStart.substring(0, 5);
+      if (endInputs[i])   endInputs[i].value   = cleanEnd.substring(0, 5);
+    });
+  });
+}
+
+function collectclockHoursTable() {
+  const rows = Array.from(document.querySelectorAll("#table-body tr"));
+  const work_day_entries = [];
+
+  rows.forEach(row => {
+    const cells = row.querySelectorAll("td");
+    if (cells.length < 6) return;
+
+    const dateDisp = cells[0].textContent.trim(); // MM/DD/YYYY
+    const dayName  = cells[1].textContent.trim();
+    const weekend  = cells[2].textContent.trim();
+    const holiday  = cells[3].textContent.trim();
+
+    let startVal = cells[4].querySelector("input")?.value.trim() || "00:00";
+    let endVal   = cells[5].querySelector("input")?.value.trim() || "00:00";
+    const taskVal  = cells[6] ? (cells[6].querySelector("input")?.value.trim() || "") : "";
+    const totalVal = cells[7] ? (cells[7].querySelector("input")?.value.trim() || cells[7].textContent.trim() || "0.0") : "0.0";
+
+    if (startVal.includes("T")) startVal = startVal.split("T").pop();
+    if (endVal.includes("T"))   endVal   = endVal.split("T").pop();
+
+    startVal = startVal.substring(0, 5) || "00:00";
+    endVal   = endVal.substring(0, 5) || "00:00";
+
+    // Convert US MM/DD/YYYY -> YYYY-MM-DD for database
+    let apiDate = dateDisp;
+    if (dateDisp.includes("/")) {
+      const parts = dateDisp.split("/");
+      const m = parts[0].padStart(2, '0');
+      const d = parts[1].padStart(2, '0');
+      const y = parts[2];
+      apiDate = `${y}-${m}-${d}`;
+    }
+
+    work_day_entries.push({
+      day: dayName,
+      date: apiDate,
+      saturday: weekend,
+      holiday: holiday,
+      start: startVal,
+      end: endVal,
+      task: taskVal,
+      totalHours: totalVal
+    });
+  });
+
+  return { work_day_entries };
+}
+
+async function saveClockMonthsHours(event) {
+  if (event && typeof event.preventDefault === 'function') {
+    event.preventDefault();
+  }
+
+  const employeeIdEl = document.getElementById('employee_id');
+  const employeeId   = employeeIdEl ? employeeIdEl.value.trim() : '';
+  const employeeName = document.getElementById('employee_name')?.value?.trim() || '';
+  const idNumber     = document.getElementById('id_number')?.value?.trim() || '';
+  const selectedMonth = document.getElementById('employeeMonth')?.value?.trim() || '';
+  const selectedYear  = document.getElementById('employeeYear')?.value?.trim() || '';
+
+  if (!employeeId) {
+    alert("Please select an employee before saving.");
+    return;
+  }
+
+  const { work_day_entries } = collectclockHoursTable();
+
+  const payload = {
+    employee_id: employeeId,
+    employee_name: employeeName,
+    id_number: idNumber,
+    month: selectedMonth,
+    year: selectedYear,
+    hours_table: { work_day_entries }
+  };
+
+  try {
+    const response = await fetch('/us/save_clock_hours', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+    if (!response.ok || data.success === false) {
+      alert('❌ ' + (data.message || 'Error saving work hours.'));
+      return;
+    }
+
+    alert('✅ ' + (data.message || 'US work hours saved successfully!'));
+    if (typeof updateDays === "function") updateDays();
+  } catch (err) {
+    alert('Network error while saving work hours.');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+  const currentYear = String(now.getFullYear());
+
+  const monthSel = document.getElementById('employeeMonth');
+  const yearSel  = document.getElementById('employeeYear');
+  if (monthSel && !monthSel.value) monthSel.value = currentMonth;
+  if (yearSel && !yearSel.value) yearSel.value = currentYear;
+
+  if (monthSel) monthSel.addEventListener('change', () => updateDays());
+  if (yearSel)  yearSel.addEventListener('change', () => updateDays());
+
+  updateDays();
+
+  const tableBody = document.getElementById('table-body');
+  if (tableBody) {
+    tableBody.addEventListener('keydown', function (event) {
+      const key = event.key;
+      const currentInput = event.target;
+      if (currentInput.tagName === 'INPUT') {
+        const currentRow = currentInput.closest('tr');
+        const allRows = Array.from(tableBody.querySelectorAll('tr'));
+        const rowIndex = allRows.indexOf(currentRow);
+        const allInputsInRow = Array.from(currentRow.querySelectorAll('input'));
+        const colIndex = allInputsInRow.indexOf(currentInput);
+
+        if (key === 'ArrowUp' && rowIndex > 0) {
+          allRows[rowIndex - 1].querySelectorAll('input')[colIndex]?.focus();
+          event.preventDefault();
+        } else if (key === 'ArrowDown' && rowIndex < allRows.length - 1) {
+          allRows[rowIndex + 1].querySelectorAll('input')[colIndex]?.focus();
+          event.preventDefault();
+        } else if (key === 'ArrowLeft' && colIndex > 0) {
+          allInputsInRow[colIndex - 1]?.focus();
+          event.preventDefault();
+        } else if (key === 'ArrowRight' && colIndex < allInputsInRow.length - 1) {
+          allInputsInRow[colIndex + 1]?.focus();
+          event.preventDefault();
+        }
+      }
+    });
+  }
+});
+</script>
+
+    <!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>
+

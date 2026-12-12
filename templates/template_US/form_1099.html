@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRS Form 1099-NEC — Contractor Payments &amp; Tax Statement</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; color: #0f172a; }
+        .topbar { background: #0f172a; color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1050px; margin: 26px auto; padding: 0 18px; }
+        .subnav { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .subnav a { background: #fff; color: #1e3a8a; border: 1px solid #cbd5e1; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; }
+        .subnav a.active { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+        .pay-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+        .field { display: flex; flex-direction: column; }
+        .field label { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase; }
+        .field input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; font-weight: 600; }
+        .nec-sheet { background: #fff; border: 2px solid #0f172a; border-radius: 6px; padding: 26px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+        .nec-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+        .nec-header h1 { margin: 0; font-size: 24px; }
+        .year-badge { border: 2px solid #0f172a; padding: 6px 16px; font-size: 22px; font-weight: 800; background: #f8fafc; }
+        .nec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+        .nec-box { border: 1px solid #64748b; border-radius: 4px; padding: 12px; background: #fff; }
+        .nec-box.span-2 { grid-column: span 2; }
+        .nec-box label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 6px; text-transform: uppercase; }
+        .nec-box input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .nec-box input.money { text-align: right; font-size: 18px; }
+        .status-note { margin-top: 16px; padding: 12px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; background: #dcfce7; border: 1px solid #16a34a; color: #14532d; }
+        .actions { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-blue { background: #1d4ed8; color: #fff; border: none; padding: 11px 20px; font-size: 14px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-green { background: #16a34a; color: #fff; border: none; padding: 11px 20px; font-size: 14px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-sky { background: #0284c7; color: #fff; border: none; padding: 11px 20px; font-size: 14px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-dark { background: #0f172a; color: #fff; border: none; padding: 11px 20px; font-size: 14px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        @media (max-width: 650px) { .nec-box.span-2 { grid-column: span 1; } }
+        @media print {
+            .topbar, .subnav, .pay-card, .actions { display: none !important; }
+            body { background: #fff; }
+            .nec-sheet { box-shadow: none; border: 1px solid #000; }
+            input { border: none !important; background: transparent !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div><strong>🇺🇸 IRS Form 1099-NEC</strong> — Contractor Payments &amp; Tax Statement</div>
+        <a href="/us">← Back to US Dashboard</a>
+    </div>
+
+    <div class="container">
+        <div class="subnav">
+            <a href="/us/form-w2">Form W-2 (Employee Annual)</a>
+            <a href="/us/form-1099" class="active">Form 1099-NEC (Contractors)</a>
+            <a href="/us/form-941">Form 941 (Quarterly Employer)</a>
+        </div>
+
+        <div class="pay-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h3 style="margin:0; color:#1e3a8a;">💵 Issue Contractor Payment &amp; Check (Auto-Syncs to 1099-NEC)</h3>
+                {% if contractors %}
+                <form method="GET" action="/us/form-1099" style="display:flex; gap:8px; align-items:center;">
+                    <select name="contractor" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:5px; font-weight:600;">
+                        {% for c in contractors %}
+                        <option value="{{ c.contractor_name }}" {% if active_c and c.id == active_c.id %}selected{% endif %}>{{ c.contractor_name }} (YTD: ${{ "{:,.2f}".format(c.total_paid_ytd) }})</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-dark" style="padding:6px 12px;">Load</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <form method="POST" action="/us/form-1099">
+                <div class="pay-grid">
+                    <div class="field">
+                        <label>Contractor / LLC Name</label>
+                        <input type="text" name="contractor_name" value="{{ active_c.contractor_name if active_c else '' }}" placeholder="Apex Design LLC" required>
+                    </div>
+                    <div class="field">
+                        <label>Contractor TIN (EIN / SSN)</label>
+                        <input type="text" name="tin" value="{{ active_c.tin if active_c else '' }}" placeholder="XX-XXXXXXX">
+                    </div>
+                    <div class="field">
+                        <label>Contractor Address</label>
+                        <input type="text" name="address" value="{{ active_c.address if active_c else '' }}" placeholder="Miami, FL 33131">
+                    </div>
+                    <div class="field">
+                        <label>Payment Amount ($)</label>
+                        <input type="number" step="0.01" name="payment_amount" value="1500.00" required>
+                    </div>
+                    <div class="field">
+                        <label>Backup Fed Tax Withheld ($)</label>
+                        <input type="number" step="0.01" name="federal_withheld" value="0.00">
+                    </div>
+                    <div class="field">
+                        <label>Check Memo</label>
+                        <input type="text" name="memo" value="1099 Contractor Services">
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" name="action" value="preview_check" class="btn-sky">👁️ Preview Contractor Check (No Save)</button>
+                    <button type="submit" name="action" value="save_and_print" class="btn-green">💵 Save Payment &amp; Print Check</button>
+                    <button type="button" class="btn-dark" onclick="downloadOfficial1099()">
+                        📥 Download Official IRS Form 1099-NEC PDF
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% set box1_val = active_c.total_paid_ytd if active_c else 12500.00 %}
+        {% set box4_val = active_c.federal_withheld_ytd if active_c else 0.00 %}
+        <div class="nec-sheet">
+            <div class="nec-header">
+                <div>
+                    <div style="font-size:12px; font-weight:700; color:#475569;">Department of the Treasury — Internal Revenue Service</div>
+                    <h1>Form 1099-NEC &nbsp; Nonemployee Compensation</h1>
+                </div>
+                <div class="year-badge">{{ selected_year }}</div>
+            </div>
+
+            <div class="nec-grid">
+                <div class="nec-box span-2">
+                    <label>Payer's Name, Street Address, City, State, ZIP, and Phone</label>
+                    <input type="text" value="{{ company.name }}">
+                    <input type="text" value="{{ company.address }}">
+                </div>
+                <div class="nec-box">
+                    <label>Payer's TIN (EIN)</label>
+                    <input type="text" value="{{ company.ein }}">
+                </div>
+                <div class="nec-box">
+                    <label>Recipient's TIN (SSN or EIN)</label>
+                    <input type="text" value="{{ active_c.tin if active_c and active_c.tin else 'XX-XXXXXXX' }}">
+                </div>
+
+                <div class="nec-box span-2">
+                    <label>Recipient's Full Name &amp; Address (Contractor / Freelancer)</label>
+                    <input type="text" value="{{ active_c.contractor_name if active_c else 'Contractor Legal Name or LLC' }}">
+                    <input type="text" value="{{ active_c.address if active_c and active_c.address else 'Street Address, City, State, ZIP Code' }}">
+                </div>
+                <div class="nec-box">
+                    <label>1. Nonemployee compensation ($)</label>
+                    <input type="number" step="0.01" class="money" id="box1Nec" value="{{ '%.2f'|format(box1_val) }}" oninput="checkThreshold()">
+                </div>
+                <div class="nec-box">
+                    <label>4. Federal income tax withheld ($)</label>
+                    <input type="number" step="0.01" class="money" value="{{ '%.2f'|format(box4_val) }}">
+                </div>
+
+                <div class="nec-box">
+                    <label>5. State tax withheld ($)</label>
+                    <input type="number" step="0.01" class="money" value="0.00">
+                </div>
+                <div class="nec-box">
+                    <label>6. State / Payer's state no.</label>
+                    <input type="text" value="FL / {{ company.ein }}">
+                </div>
+                <div class="nec-box span-2">
+                    <label>7. State income ($)</label>
+                    <input type="number" step="0.01" class="money" id="box7Nec" value="{{ '%.2f'|format(box1_val) }}">
+                </div>
+            </div>
+
+            <div id="thresholdBanner" class="status-note">
+                ✅ IRS Filing Required: Compensation is $600.00 or more — Form 1099-NEC must be furnished to the contractor and filed with the IRS by January 31.
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn-blue" onclick="window.print()">🖨️ Print Form 1099-NEC / Save PDF</button>
+                <button type="button" class="btn-dark" onclick="alert('Next Step: Run the IRS Official PDF Auto-Filler script to inject these exact values into the official irs.gov f1099nec.pdf, f1040.pdf, fw4.pdf, fw2.pdf, and f941.pdf!')">
+                    📥 Fill Official IRS PDF (1099 / 1040 / W-2 / 941)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkThreshold() {
+            const val = parseFloat(document.getElementById('box1Nec').value) || 0;
+            document.getElementById('box7Nec').value = val.toFixed(2);
+            const banner = document.getElementById('thresholdBanner');
+            if (val >= 600) {
+                banner.style.background = '#dcfce7';
+                banner.style.borderColor = '#16a34a';
+                banner.style.color = '#14532d';
+                banner.textContent = '✅ IRS Filing Required: Compensation is $600.00 or more — Form 1099-NEC must be furnished to the contractor and filed with the IRS by January 31.';
+            } else {
+                banner.style.background = '#fef9c3';
+                banner.style.borderColor = '#ca8a04';
+                banner.style.color = '#713f12';
+                banner.textContent = 'ℹ️ Below $600.00 Threshold: IRS Form 1099-NEC filing is generally not required unless federal tax was withheld.';
+            }
+        }
+        checkThreshold();
+    </script>
+
+
+    <script>
+        function downloadOfficial1099() {
+            const inputs = document.querySelectorAll('.nec-grid input');
+            const params = new URLSearchParams({
+                payer_name_address: inputs[0].value + ', ' + inputs[1].value,
+                payer_tin: inputs[2].value,
+                recipient_tin: inputs[3].value,
+                recipient_name: inputs[4].value,
+                recipient_address: inputs[5].value,
+                box1: document.getElementById('box1Nec').value,
+                box4: inputs[7].value,
+                box7: document.getElementById('box7Nec').value
+            });
+            window.location.href = '/us/official-pdf/f1099nec?' + params.toString();
+        }
+    </script>
+
+</body>
+</html>
