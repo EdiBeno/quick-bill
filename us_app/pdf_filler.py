@@ -1,0 +1,391 @@
+import os
+import io
+import base64
+import requests
+from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PdfStreamError
+from pypdf.generic import BooleanObject, NameObject
+try:
+    from reportlab.pdfgen import canvas as rl_canvas
+    from reportlab.lib.utils import ImageReader
+except ImportError:
+    rl_canvas = None
+    ImageReader = None
+
+SUPPORTED_IRS_FORMS = {"f1040", "fw4", "fw2", "f1099nec", "f941"}
+IRS_FORM_URLS = {
+    code: "https://irs.gov" + "/pub/irs-pdf/" + f"{code}.pdf"
+    for code in SUPPORTED_IRS_FORMS
+}
+
+# Maps semantic keys from our app to official IRS AcroForm field name fragments
+IRS_FIELD_HINTS = {
+    "f1040": {
+        "first_name": ["Page1[0].f1_14[0]"],
+        "last_name": ["Page1[0].f1_15[0]"],
+        "ssn": ["Page1[0].f1_16[0]"],
+        "address": ["Address_ReadOrder[0].f1_20[0]"],
+        "city": ["Address_ReadOrder[0].f1_22[0]"],
+        "state": ["Address_ReadOrder[0].f1_23[0]"],
+        "zip_code": ["Address_ReadOrder[0].f1_24[0]"],
+        "wages_w2": ["Page1[0].f1_47[0]"],
+        "interest_income": ["Page1[0].f1_59[0]"],
+        "dividend_income": ["Page1[0].f1_61[0]"],
+        "total_income": ["Page1[0].f1_69[0]"],
+        "agi": ["Page1[0].f1_71[0]"],
+        "deduction_used": ["Page2[0].f2_02[0]"],
+        "taxable_income": ["Page2[0].f2_07[0]"],
+        "income_tax": ["Page2[0].f2_08[0]"],
+        "total_credits": ["Page2[0].f2_11[0]"],
+        "se_tax": ["Page2[0].f2_17[0]"],
+        "total_tax": ["Page2[0].f2_19[0]"],
+        "federal_tax_withheld": ["Line25_ReadOrder[0].f2_20[0]"],
+        "estimated_tax_payments": ["Estimated_ReadOrder[0].f2_25[0]"],
+        "total_payments": ["Page2[0].f2_33[0]"],
+        "refund": ["Page2[0].f2_34[0]"],
+        "amount_owed": ["Page2[0].f2_40[0]"],
+    },
+    "fw4": {
+        "first_name": ["f1_01", "FirstName"],
+        "last_name": ["f1_02", "LastName"],
+        "address": ["f1_03", "Address"],
+        "city_state_zip": ["f1_04", "CityStateZip"],
+        "ssn": ["f1_05", "SSN"],
+        "step3_dependents_credit": ["f1_06", "Step3"],
+        "step4a_other_income": ["f1_07", "Step4a"],
+        "step4b_deductions": ["f1_08", "Step4b"],
+        "step4c_extra_withholding": ["f1_09", "Step4c"],
+        "employer_name_address": ["f1_10", "Employer"],
+        "ein": ["f1_12", "EIN"],
+    },
+    "fw2": {
+        "ssn": ["f2_01", "EmployeeSSN"],
+        "ein": ["f2_02", "EmployerEIN"],
+        "employer_name_address": ["f2_03", "EmployerName"],
+        "box1": ["f2_09", "Wages"],
+        "box2": ["f2_10", "FedTaxWithheld"],
+        "box3": ["f2_11", "SSWages"],
+        "box4": ["f2_12", "SSTax"],
+        "box5": ["f2_13", "MedicareWages"],
+        "box6": ["f2_14", "MedicareTax"],
+        "employee_name": ["f2_05", "EmployeeName"],
+        "employee_address": ["f2_07", "EmployeeAddress"],
+        "box12": ["f2_19", "Box12"],
+        "box16": ["f2_25", "StateWages"],
+        "box17": ["f2_26", "StateTax"],
+    },
+    "f1099nec": {
+        "payer_name_address": ["f2_01", "Payer"],
+        "payer_tin": ["f2_02", "PayerTIN"],
+        "recipient_tin": ["f2_03", "RecipientTIN"],
+        "recipient_name": ["f2_04", "RecipientName"],
+        "recipient_address": ["f2_05", "RecipientAddress"],
+        "box1": ["f2_08", "Box1", "Nonemployee"],
+        "box4": ["f2_09", "Box4", "FedTax"],
+        "box7": ["f2_12", "Box7", "StateIncome"],
+    },
+    "f941": {
+        "ein": ["f1_01", "EIN"],
+        "employer_name": ["f1_02", "Name"],
+        "address": ["f1_04", "Address"],
+        "emp_count": ["f1_08", "Line1"],
+        "line2": ["f1_09", "Line2"],
+        "line3": ["f1_10", "Line3"],
+        "line5a_wages": ["f1_11", "Line5a"],
+        "line5a_tax": ["f1_12", "Line5a_2"],
+        "line5c_wages": ["f1_15", "Line5c"],
+        "line5c_tax": ["f1_16", "Line5c_2"],
+        "line5e": ["f1_19", "Line5e"],
+        "line12": ["f1_24", "Line12"],
+        "line13": ["f1_25", "Line13"],
+    },
+}
+
+# Maps filing status & boolean flags to IRS AcroForm Checkbox field names
+IRS_CHECKBOX_HINTS = {
+    "f1040": {
+        "single": ["Page1[0].c1_8[0]"],
+        "married_joint": ["Page1[0].c1_8[1]"],
+        "married_separate": ["Page1[0].c1_8[2]"],
+        "head_of_household": ["HOH-QSS_ReadOrder[0].c1_8[0]"],
+    },
+    "fw4": {
+        "single": ["c1_1[0]", "c1_01[0]"],
+        "married_separate": ["c1_1[0]", "c1_01[0]"],
+        "married_joint": ["c1_1[1]", "c1_01[1]"],
+        "head_of_household": ["c1_1[2]", "c1_01[2]"],
+        "step2_multiple_jobs": ["c1_2[0]", "c1_02[0]"],
+    },
+}
+
+# Signature & Date overlay coordinates: (page_index, sig_x, sig_y, width, height, date_x, date_y)
+IRS_SIGNATURE_POSITIONS = {
+    "f1040": (1, 124, 105, 160, 38, 259, 118),   # Page 2 - Signature & Date centered inside boxes
+    "fw4":   (0, 130, 118, 155, 38, 435, 125),   # Page 1 - Step 5 Employee's signature
+    "f941":  (1, 140, 135, 155, 38, 430, 142),   # Page 2 - Part 5 Sign Here
+}
+
+
+def _forms_dir():
+    """Returns Render persistent /data/us_forms when configured in Flask, or local static/us_forms."""
+    try:
+        from flask import current_app
+        cfg_dir = current_app.config.get("US_FORMS_DIR")
+        if cfg_dir:
+            os.makedirs(cfg_dir, exist_ok=True)
+            return cfg_dir
+    except Exception:
+        pass
+
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    is_render = "RENDER" in os.environ
+    if is_render and os.path.exists("/data"):
+        target = os.path.join("/data", "us_forms")
+    else:
+        target = os.path.join(base_dir, "static", "us_forms")
+    os.makedirs(target, exist_ok=True)
+    return target
+
+
+def _is_valid_pdf_file(path):
+    """Checks that file exists, is > 5KB, starts with %PDF-, and parses cleanly with PdfReader."""
+    if not os.path.exists(path) or os.path.getsize(path) < 5_000:
+        return False
+    try:
+        with open(path, "rb") as f:
+            header = f.read(5)
+        if header != b"%PDF-":
+            return False
+        PdfReader(path)
+        return True
+    except Exception:
+        return False
+
+
+
+def ensure_irs_template(form_code):
+    """Downloads and caches the official fillable PDF from irs.gov if not yet valid on disk."""
+    import shutil
+
+    code = str(form_code or "").lower().strip()
+    if code not in IRS_FORM_URLS:
+        raise ValueError(f"Unsupported IRS form code: {code}")
+
+    target_dir = _forms_dir()
+    local_path = os.path.join(target_dir, f"{code}.pdf")
+
+    if _is_valid_pdf_file(local_path):
+        return local_path
+
+    # Seed from bundled static/us_forms if deployed to Render /data disk for the first time
+    bundled_path = os.path.join(
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
+        "static",
+        "us_forms",
+        f"{code}.pdf",
+    )
+    if bundled_path != local_path and _is_valid_pdf_file(bundled_path):
+        shutil.copy2(bundled_path, local_path)
+        return local_path
+
+    if os.path.exists(local_path):
+        try:
+            os.remove(local_path)
+        except OSError:
+            pass
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "application/pdf,*/*",
+    }
+    resp = requests.get(IRS_FORM_URLS[code], headers=headers, timeout=25, allow_redirects=True)
+    resp.raise_for_status()
+
+    if not resp.content.startswith(b"%PDF-"):
+        raise ValueError(f"IRS server returned non-PDF content for {code} from {IRS_FORM_URLS[code]}")
+
+    with open(local_path, "wb") as f:
+        f.write(resp.content)
+
+    return local_path
+
+
+
+def inspect_pdf_fields(form_code):
+    """Returns a list of all AcroForm field names inside an official IRS PDF."""
+    pdf_path = ensure_irs_template(form_code)
+    reader = PdfReader(pdf_path)
+    fields = reader.get_fields() or {}
+    return list(fields.keys())
+
+
+def _get_checkbox_on_value(reader, field_name):
+    """Finds the exact PDF /On state (e.g., /1, /2, /Yes) for a checkbox widget."""
+    for page in reader.pages:
+        annots = page.get("/Annots") or []
+        for annot_ref in annots:
+            annot = annot_ref.get_object()
+            parent = annot.get("/Parent")
+            t_name = annot.get("/T") or (parent.get_object().get("/T") if parent else None)
+            if t_name and field_name.endswith(str(t_name)):
+                ap = annot.get("/AP")
+                if ap and "/N" in ap:
+                    for key in ap["/N"].keys():
+                        if str(key) != "/Off":
+                            return NameObject(str(key))
+    return NameObject("/1")
+
+
+def overlay_signature_on_pdf(writer, signature_source, signature_date="", page_index=1, x=145, y=148, width=140, height=38, date_x=315, date_y=156):
+    """Stamps a PNG/base64 handwritten signature and date onto the specified PDF page."""
+    if page_index >= len(writer.pages):
+        return
+    if not signature_source and not signature_date:
+        return
+
+    target_page = writer.pages[page_index]
+    page_w = float(target_page.mediabox.width)
+    page_h = float(target_page.mediabox.height)
+
+    packet = io.BytesIO()
+    c = rl_canvas.Canvas(packet, pagesize=(page_w, page_h))
+
+    if signature_source:
+        img_reader = None
+        if isinstance(signature_source, str) and signature_source.startswith("data:image"):
+            _, b64_data = signature_source.split(",", 1)
+            img_reader = ImageReader(io.BytesIO(base64.b64decode(b64_data)))
+        elif os.path.exists(str(signature_source)):
+            img_reader = ImageReader(str(signature_source))
+
+        if img_reader:
+            c.drawImage(img_reader, x, y, width=width, height=height, mask="auto")
+
+    if signature_date:
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(date_x, date_y, str(signature_date).strip())
+
+    c.save()
+    packet.seek(0)
+    overlay_reader = PdfReader(packet)
+    target_page.merge_page(overlay_reader.pages[0])
+
+
+def fill_official_irs_pdf(form_code, values_dict):
+    """
+    Injects text/numeric fields, checkboxes, and handwritten signature + date into the
+    official IRS PDF template and returns a BytesIO stream ready for Flask send_file().
+    """
+    import re
+
+    code = str(form_code or "").lower().strip()
+    pdf_path = ensure_irs_template(code)
+
+    try:
+        reader = PdfReader(pdf_path)
+    except PdfStreamError:
+        if os.path.exists(pdf_path):
+            os.remove(pdf_path)
+        pdf_path = ensure_irs_template(code)
+        reader = PdfReader(pdf_path)
+
+    writer = PdfWriter()
+    writer.append(reader)
+
+    # Ensure PDF viewers render updated form values immediately
+    if "/AcroForm" in writer._root_object:
+        writer._root_object["/AcroForm"].update({
+            NameObject("/NeedAppearances"): BooleanObject(True)
+        })
+
+    # Split city_state_zip (e.g., "Miami, FL 33339") into separate city, state, and zip_code fields
+    clean_values = dict(values_dict or {})
+    csz = str(clean_values.get("city_state_zip") or "").strip()
+    if csz and not clean_values.get("city"):
+        m = re.match(r"^(.*?),\s*([A-Za-z]{2})\s+(\d{5}(?:-\d{4})?)$", csz)
+        if m:
+            clean_values["city"] = m.group(1).strip()
+            clean_values["state"] = m.group(2).upper()
+            clean_values["zip_code"] = m.group(3).strip()
+        else:
+            clean_values["city"] = csz
+
+    # Strip dashes/spaces from 9-digit SSN comb fields so all 9 digits fit in IRS boxes
+    for ssn_key in ("ssn", "recipient_tin"):
+        if clean_values.get(ssn_key):
+            digits_only = re.sub(r"\D", "", str(clean_values[ssn_key]))
+            if len(digits_only) == 9:
+                clean_values[ssn_key] = digits_only
+
+    all_pdf_fields = list((reader.get_fields() or {}).keys())
+    hints = IRS_FIELD_HINTS.get(code, {})
+    mapped_payload = {}
+
+    # 1. Map text & numeric fields
+    for logical_key, raw_val in clean_values.items():
+        if logical_key in ("signature_data", "signature_date", "filing_status", "step2_multiple_jobs"):
+            continue
+        if raw_val is None or str(raw_val).strip() == "":
+            continue
+        if isinstance(raw_val, (int, float)) and float(raw_val) == 0.0:
+            continue
+        val_str = f"{raw_val:,.2f}" if isinstance(raw_val, float) else str(raw_val).strip()
+
+        if logical_key in all_pdf_fields:
+            mapped_payload[logical_key] = val_str
+            continue
+
+        for fragment in hints.get(logical_key, []):
+            matched = next((f for f in all_pdf_fields if f.lower().endswith(fragment.lower())), None)
+            if matched:
+                mapped_payload[matched] = val_str
+                break
+
+    # 2. Map Checkboxes (Filing Status & Step 2 Multiple Jobs)
+    cb_hints = IRS_CHECKBOX_HINTS.get(code, {})
+    filing_status = str(clean_values.get("filing_status") or "").strip().lower()
+    if filing_status in cb_hints:
+        for fragment in cb_hints[filing_status]:
+            matched_cb = next((f for f in all_pdf_fields if f.lower().endswith(fragment.lower())), None)
+            if matched_cb:
+                mapped_payload[matched_cb] = _get_checkbox_on_value(reader, matched_cb)
+                break
+
+    if code == "fw4" and clean_values.get("step2_multiple_jobs"):
+        for fragment in cb_hints.get("step2_multiple_jobs", []):
+            matched_cb = next((f for f in all_pdf_fields if f.lower().endswith(fragment.lower())), None)
+            if matched_cb:
+                mapped_payload[matched_cb] = _get_checkbox_on_value(reader, matched_cb)
+                break
+
+    if mapped_payload:
+        for page in writer.pages:
+            writer.update_page_form_field_values(page, mapped_payload, auto_regenerate=False)
+
+    # 3. Overlay handwritten signature & US-formatted date (MM/DD/YYYY) for signed forms (1040, W-4, 941)
+    sig_data = clean_values.get("signature_data")
+    sig_date = str(clean_values.get("signature_date") or "").strip()
+
+    if len(sig_date) == 10 and sig_date[4] == "-" and sig_date[7] == "-":
+        yyyy, mm, dd = sig_date.split("-")
+        sig_date = f"{mm}/{dd}/{yyyy}"
+
+    if (sig_data or sig_date) and code in IRS_SIGNATURE_POSITIONS:
+        p_idx, sx, sy, sw, sh, dx, dy = IRS_SIGNATURE_POSITIONS[code]
+        overlay_signature_on_pdf(
+            writer,
+            sig_data,
+            signature_date=sig_date,
+            page_index=p_idx,
+            x=sx,
+            y=sy,
+            width=sw,
+            height=sh,
+            date_x=dx,
+            date_y=dy,
+        )
+
+    out_stream = io.BytesIO()
+    writer.write(out_stream)
+    out_stream.seek(0)
+    return out_stream
