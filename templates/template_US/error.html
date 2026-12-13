@@ -1,0 +1,25 @@
+{% set _is_us = request.path.startswith('/us') or session.get('lang') == 'en' %}
+{% set _lang = 'en' if _is_us else (lang | default('he')) %}
+<!DOCTYPE html>
+<html lang="{{ _lang }}" dir="{{ 'rtl' if _lang in ['he','ar','fa','ur'] else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Error' if _lang != 'he' else 'שגיאה' }}</title>
+    <link rel="icon" href="data:,">
+</head>
+<body style="font-family: Arial, sans-serif; padding: 30px; text-align: center;">
+  <h2>{{ message }}</h2>
+  {% if _is_us %}
+    <a href="/us/dashboard">🔁 Return to US Dashboard</a>
+  {% elif _lang == 'he' %}
+    <a href="/">🔁 חזור לדף הבית</a>
+  {% else %}
+    <a href="/">🔁 Return to Home Page</a>
+  {% endif %}
+
+    <!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>
