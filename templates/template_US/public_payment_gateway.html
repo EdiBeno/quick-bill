@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Secure Payment Center</title>
+    <link rel="icon" href="data:,">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-gray-200 flex items-center justify-center min-h-screen p-3 sm:p-6">
+
+    <!-- Responsive container: 95% of the screen on mobile, max-w-md on desktop -->
+    <div class="w-[95%] sm:w-full max-w-md bg-gray-800 p-5 sm:p-8 rounded-2xl shadow-xl border border-gray-700 my-auto">
+
+        <!-- Logo and name of the company that created the link -->
+        <div class="text-center mb-6">
+            {% if company_db and company_db.logo %}
+                <img src="/static/uploads/{{ company_db.logo }}" alt="Logo" class="mx-auto h-14 sm:h-16 w-auto mb-2 object-contain rounded-lg">
+            {% endif %}
+            <h1 class="text-lg sm:text-xl font-bold text-gray-300 truncate px-2">
+                {{ company.name if company and company.name else (company_db.name if company_db else 'Merchant') }}
+            </h1>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-bold text-center text-cyan-400 mb-6">
+            Secure Payment Page
+        </h2>
+
+        <!-- Message sent by the server (optional) -->
+        {% if error_message %}
+        <div class="mb-4">
+            <div class="p-3.5 rounded-xl text-center text-sm sm:text-base font-medium bg-red-700 text-red-200">
+                {{ error_message }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Financial Billing Details -->
+        <div class="bg-gray-700 p-4 sm:p-5 rounded-xl mb-6 border border-gray-600 text-sm sm:text-base space-y-3">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-400">Amount to Pay:</span>
+                <span class="font-black text-green-400 text-xl sm:text-2xl tracking-tight">${{ "%.2f"|format(amount) }}</span>
+            </div>
+            {% if description %}
+            <div class="flex justify-between items-start gap-4 pt-2.5 border-t border-gray-600/50">
+                <span class="text-gray-400 shrink-0">Description:</span>
+                <span class="font-semibold text-gray-200 text-right break-all">{{ description }}</span>
+            </div>
+            {% endif %}
+            {% if customer_name %}
+            <div class="flex justify-between items-center pt-2.5 border-t border-gray-600/50">
+                <span class="text-gray-400">Customer:</span>
+                <span class="font-semibold text-gray-200 truncate max-w-[200px]">{{ customer_name }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+<!-- Secure Card Payment Form (AJAX) -->
+        <form method="POST" action="{{ url_for('us_app.us_public_payment_gateway', token=token) }}" class="space-y-4 sm:space-y-5" id="payment_form">
+
+            <input type="hidden" id="internal_invoice_id" name="internal_invoice_id" value="{{ link.invoice_id or '' }}">
+            <input type="hidden" id="internal_customer_id" name="internal_customer_id" value="{{ link.customer_id or '' }}">
+            <input type="hidden" id="amount" name="amount" value="{{ amount }}">
+
+            <!-- Cardholder Name -->
+            <div>
+                <label class="block text-xs sm:text-sm font-medium text-gray-400 mb-1.5">
+                    Cardholder Name:
+                </label>
+                <input type="text" id="cardHolderName" name="cardholder_name" required autocomplete="name"
+                       class="w-full h-12 px-4 bg-gray-700 rounded-xl border border-gray-600 text-white text-base sm:text-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none transition">
+            </div>
+
+            <!-- ID Number / Company Tax ID -->
+            <div>
+                <label class="block text-xs sm:text-sm font-medium text-gray-400 mb-1.5">
+                    ID Number / Company Tax ID:
+                </label>
+                <input type="text" id="holderId" name="holder_id" inputmode="numeric" pattern="[0-9]{9}" required autocomplete="off"
+                       class="w-full h-12 px-4 bg-gray-700 rounded-xl border border-gray-600 text-white text-base sm:text-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none transition">
+            </div>
+
+            <!-- Card Number -->
+            <div>
+                <label class="block text-xs sm:text-sm font-medium text-gray-400 mb-1.5">
+                    Card Number
+                </label>
+                <input type="text" id="cardNumber" name="card_number" placeholder="xxxx xxxx xxxx xxxx" inputmode="numeric" pattern="[0-9\s]{13,19}" autocomplete="cc-number" required dir="ltr"
+                       class="w-full h-12 px-4 bg-gray-700 rounded-xl border border-gray-600 text-white text-center font-mono text-lg sm:text-xl tracking-widest focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none transition">
+            </div>
+
+            <!-- Expiry & CVV -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-400 mb-1.5">
+                        Expiry
+                    </label>
+                    <input type="text" id="cardExpiry" name="expiry" placeholder="MM/YY" inputmode="numeric" pattern="(0[1-9]|1[0-2])\/[0-9]{2}" autocomplete="cc-exp" required dir="ltr"
+                           class="w-full h-12 px-4 bg-gray-700 rounded-xl border border-gray-600 text-white text-center font-mono text-base sm:text-lg tracking-wider focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-medium text-gray-400 mb-1.5">
+                        CVV
+                    </label>
+                    <input type="text" id="cardCvv" name="cvv" placeholder="123" inputmode="numeric" pattern="[0-9]{3,4}" autocomplete="cc-csc" required dir="ltr"
+                           class="w-full h-12 px-4 bg-gray-700 rounded-xl border border-gray-600 text-white text-center font-mono text-base sm:text-lg tracking-wider focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus:outline-none transition">
+                </div>
+            </div>
+
+            <!-- Secure Pay Submit Button -->
+            <button type="submit" id="submitPaymentBtn"
+                    class="w-full h-14 mt-2 rounded-xl text-base sm:text-lg font-bold text-gray-950 bg-cyan-400 hover:bg-cyan-500 active:scale-[0.99] shadow-lg shadow-cyan-500/10 transition flex items-center justify-center gap-2 touch-manipulation">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+                <span>Pay ${{ "%.2f"|format(amount) }} USD</span>
+            </button>
+
+        </form>
+
+        <!-- Close Window Button -->
+        <div class="mt-5 text-center border-t border-gray-700/50 pt-4">
+            <button type="button" onclick="window.close();"
+                    class="inline-block text-sm sm:text-base px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition w-full sm:w-auto font-bold cursor-pointer">
+                ⬅️ Back to Invoice
+            </button>
+        </div>
+
+    </div>
+
+<!-- Universal Arrow & Enter Key Navigation -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('keydown', function (event) {
+        const key = event.key;
+        const current = event.target;
+
+        if (!current.matches('input:not([type="hidden"]), textarea, [contenteditable="true"]')) return;
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(key)) return;
+        if (current.tagName === 'TEXTAREA' && (key === 'Enter' || key === 'ArrowUp' || key === 'ArrowDown')) return;
+
+        event.preventDefault();
+
+        const fields = Array.from(document.querySelectorAll('input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), [contenteditable="true"]'))
+            .filter(f => f.offsetWidth > 0 && f.offsetHeight > 0);
+
+        const currentIndex = fields.indexOf(current);
+        if (currentIndex === -1) return;
+
+        if (key === 'Enter') {
+            if (event.shiftKey && currentIndex > 0) {
+                fields[currentIndex - 1].focus();
+            } else if (!event.shiftKey && currentIndex < fields.length - 1) {
+                fields[currentIndex + 1].focus();
+            }
+            return;
+        }
+
+        const currentRect = current.getBoundingClientRect();
+        let bestMatch = null;
+        let minDistance = Infinity;
+
+        fields.forEach(field => {
+            if (field === current) return;
+
+            const targetRect = field.getBoundingClientRect();
+            const currentCenterX = currentRect.left + currentRect.width / 2;
+            const currentCenterY = currentRect.top + currentRect.height / 2;
+            const targetCenterX = targetRect.left + targetRect.width / 2;
+            const targetCenterY = targetRect.top + targetRect.height / 2;
+
+            const diffX = targetCenterX - currentCenterX;
+            const diffY = targetCenterY - currentCenterY;
+
+            let isValidDirection = false;
+            if (key === 'ArrowDown' && diffY > 5 && Math.abs(diffX) < Math.abs(diffY) * 1.5) isValidDirection = true;
+            if (key === 'ArrowUp' && diffY < -5 && Math.abs(diffX) < Math.abs(diffY) * 1.5) isValidDirection = true;
+            if (key === 'ArrowRight' && diffX > 5 && Math.abs(diffY) < Math.abs(diffX) * 1.5) isValidDirection = true;
+            if (key === 'ArrowLeft' && diffX < -5 && Math.abs(diffY) < Math.abs(diffX) * 1.5) isValidDirection = true;
+
+            if (isValidDirection) {
+                const distance = Math.pow(diffX, 2) + Math.pow(diffY, 2);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    bestMatch = field;
+                }
+            }
+        });
+
+        if (bestMatch) {
+            bestMatch.focus();
+            if (typeof bestMatch.select === 'function') {
+                bestMatch.select();
+            }
+        }
+    });
+});
+</script>
+
+<!-- SECURE CARD TRANSACTION HANDLER & CROSS-TAB COMMUNICATOR (US GATEWAY) -->
+<script>
+function submitSecurePayment(event) {
+    event.preventDefault();
+
+    const gatewayEndpoint = "{{ url_for('us_app.us_public_payment_gateway', token=token) }}";
+    const cardNumber = document.querySelector('input[name="card_number"]')?.value.replace(/\s+/g, '') || '';
+    const cardExpiry = document.querySelector('input[name="expiry"]')?.value.replace('/', '') || '';
+    const cardCvv = document.querySelector('input[name="cvv"]')?.value || '';
+    const cardHolderName = document.querySelector('input[name="cardholder_name"]')?.value || '';
+    const holderId = document.getElementById('holderId')?.value || '';
+
+    if (!cardNumber || !cardExpiry || !cardCvv || !holderId) {
+        alert('Please fill out all required credit card fields.');
+        return;
+    }
+
+    const submitBtn = document.getElementById('submitPaymentBtn');
+    const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Processing Payment...';
+    }
+
+    fetch(gatewayEndpoint, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            card_number: cardNumber,
+            card_expiry: cardExpiry,
+            card_cvv: cardCvv,
+            card_holder_name: cardHolderName,
+            holder_id: holderId
+        })
+    })
+    .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.message || "Server rejected card processing pipeline.");
+        }
+        return data;
+    })
+    .then(data => {
+        if (data && data.status === 'success') {
+            // Notify the parent US Invoice tab immediately via postMessage
+            if (window.opener && !window.opener.closed) {
+                window.opener.postMessage({
+                    status: 'payment_success',
+                    amount: parseFloat("{{ amount }}"),
+                    reference: data.reference_number || 'APPROVED'
+                }, window.location.origin);
+            }
+
+            alert('Payment approved successfully! The window will now close.');
+            window.close();
+        } else {
+            throw new Error(data.message || 'Transaction declined by credit card issuer.');
+        }
+    })
+    .catch(err => {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+        }
+        alert(`Payment Error: ${err.message}`);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    const gatewayForm = document.getElementById('payment_form');
+    if (gatewayForm) {
+        gatewayForm.addEventListener('submit', submitSecurePayment);
+    }
+
+    // English browser validation messages
+    const inputs = document.querySelectorAll('input[required], textarea[required], select[required]');
+    inputs.forEach(function(input) {
+        input.addEventListener('invalid', function(e) {
+            e.target.setCustomValidity('Please fill out this required field.');
+        });
+        input.addEventListener('input', function(e) {
+            e.target.setCustomValidity('');
+        });
+        input.addEventListener('change', function(e) {
+            e.target.setCustomValidity('');
+        });
+    });
+});
+</script>
+
+    <!-- DevTools F12 Browser Blocker Script -->
+    <script disable-devtool-auto src="https://jsdelivr.net"></script>
+
+</body>
+</html>
