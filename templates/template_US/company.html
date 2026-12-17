@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Company Details — QuickBill US</title>
+    <link rel="icon" href="data:,">
+
+    <script>
+        function validateForm() {
+            var form = document.getElementById('company-form');
+            var inputs = form.querySelectorAll('input[required]');
+            var errorMessage = '';
+            
+            inputs.forEach(function(input) {
+                if (!input.value) {
+                    errorMessage += 'Please fill out the ' + input.name + ' field.<br>';
+                }
+            });
+            
+            if (errorMessage) {
+                document.getElementById('error-message').innerHTML = errorMessage;
+            } else {
+                form.submit();
+            }
+        }
+    </script>
+
+<style>
+/* === Minimal Midnight Blue Background Only (White Card Headers & Labels Stay Dark) === */
+html, body {
+  background: #071022 !important;
+  background-color: #071022 !important;
+}
+
+h1, h2, h3, label {
+  color: #FFFFFF !important;
+}
+
+/* ===== WRAPPER המונע הצטמצמות או התרחבות שורות ===== */
+.form-wrapper {
+    padding-left: 4cm;
+    padding-right: 4cm;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ===== 3 COLUMNS LAYOUT ===== */
+.form-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 33%;
+}
+
+/* ===== ROWS ===== */
+.form-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.form-row label {
+    width: 35%;
+    font-weight: bold;
+    font-size: 1.1em;
+    white-space: nowrap;
+}
+
+.form-row input,
+.form-row select {
+    width: 62% !important; /* הגדלה קלה בהתאם לצילום המסך */
+    height: 30px !important;
+    padding: 3px 6px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid #999;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+/* ===== שורת כפתורים אוניברסלית מורחבת ונעולה כמו סרגל פלדה ===== */
+.global-action-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 15px !important;              /* רווח נעול קבוע בין שלושת הכפתורים */
+    margin-top: 35px !important;
+    padding-left: 4cm !important;     /* יישור מושלם עם קו השדות העליון */
+    padding-right: 4cm !important;    /* יישור מושלם עם קו השדות העליון */
+    width: 100% !important;
+    box-sizing: border-box !important;
+    flex-wrap: nowrap !important;      /* חסימת שבירת שורות בשפות ארוכות כמו אוקראינית */
+}
+
+/* בסיס קשיח ואחיד שמונע משחקי גבהים וגדלים */
+.btn-action {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: bold !important;
+    font-size: 14px !important;
+    height: 36px !important;            /* גובה קבוע קשיח ואחיד לכל הכלים בשורה */
+    padding: 0 15px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;     /* מונע מהטקסט להישבר */
+    text-overflow: ellipsis !important;   /* דוחף 3 נקודות (...) באלגנטיות אם המילה ארוכה מדי */
+    overflow: hidden !important;
+    border-radius: 4px !important;
+    cursor: pointer !important;
+    border: none !important;
+    color: white !important;
+    text-decoration: none !important;
+}
+
+/* רוחב מורחב, צבעים קבועים ואיזון מוחלט לכל כפתור בנפרד למניעת עיוותים ושבירות במחשב */
+.btn-nav { 
+    width: 240px !important;            /* רוחב מורחב ענק וברור לכפתור דף ראשי */
+    background-color: #0078d4 !important; 
+}
+.btn-nav:hover { background-color: #005fa3 !important; }
+
+.btn-clear-data { 
+    width: 220px !important;            /* רוחב מורחב ומאוזן לכפתור נקה מידע */
+    background-color: #dc3545 !important; 
+}
+.btn-clear-data:hover { background-color: #bd2130 !important; }
+
+.btn-save { 
+    width: 220px !important;            /* רוחב מורחב ומאוזן לכפתור עדכן ושמור */
+    background-color: #28a745 !important; 
+}
+.btn-save:hover { background-color: #218838 !important; }
+
+
+/* clearCompanyModal the texts in all 30 languages */
+    .cc-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none;
+                  align-items: center; justify-content: center; z-index: 99999; padding: 16px; }
+    .cc-overlay.cc-open { display: flex; }
+    .cc-box { background: #1e2433; color: #fff; border: 1px solid #3a4258; border-radius: 12px;
+              max-width: 440px; width: 100%; padding: 22px 22px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+    .cc-message { margin: 0 0 20px; font-size: 16px; line-height: 1.6; }
+    /* ONLY the 2 numbers below need a change.
+       --clear-h        = height of your "Clear Information" button (look at it with right-click > Inspect)
+       --cancel-border  = border thickness of Cancel (3px on each side = 6px in total)
+       Cancel box height = --clear-h minus the 2 borders, so Cancel + its border = Clear height. */
+    #clearCompanyModal { --clear-h: 44px; --cancel-border: 3px; }
+
+    #clearCompanyModal .cc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+
+    #clearCompanyModal .cc-btn {
+        box-sizing: content-box !important;        /* height below = content only, border is added on top */
+        width: auto !important; justify-self: stretch;
+        margin: 0 !important; padding: 0 14px !important;   /* no vertical padding: the math stays exact */
+        display: flex !important; align-items: center !important; justify-content: center !important;
+        text-align: center; line-height: 1.2 !important;
+        border-radius: 6px; font-family: inherit; font-size: 15px !important; font-weight: bold;
+        color: #fff; cursor: pointer;
+    }
+    #clearCompanyModal .cc-cancel {
+        height: calc(var(--clear-h) - 2 * var(--cancel-border)) !important;   /* 44 - 6 = 38 */
+        border: var(--cancel-border) solid #7dd3fc !important;                /* + 6 = 44 */
+        background: #5b6478;
+    }
+    #clearCompanyModal .cc-danger {
+        height: var(--clear-h) !important;                                    /* 44 */
+        border: 0 !important;
+        background: #dc3545;
+    }
+    /* no focus ring: it was the extra 6px. Focus only changes the border COLOR, never its size. */
+    #clearCompanyModal .cc-btn:focus { outline: none !important; box-shadow: none !important; }
+    #clearCompanyModal .cc-cancel:focus { border-color: #fff !important; }
+
+
+/* ===== עיצוב רספונסיבי מאוחד למובייל (768px ומטה) ===== */
+@media screen and (max-width: 768px) {
+    body {
+        /* מאפשר לתגית ה-html הגלובלית לקבוע כיווניות, תוך כפיית רוחב מלא ומניעת בריחה ימינה ושמאלה */
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 10px !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+
+    .form-wrapper {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .form-container {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+        width: 100% !important;
+    }
+
+    .form-column {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .form-row {
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        /* start נצמד אוטומטית לימין ב-RTL ולשמאל ב-LTR (מותאם בול ל-30 השפות במערכת) */
+        align-items: start !important;
+        justify-content: flex-start !important;
+        margin-bottom: 10px !important;
+        gap: 4px !important;
+    }
+
+    /* כפיית רוחב מלא ויישור דינמי ללייבלים של שדות החברה */
+    .form-row label {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        font-size: 16px !important;
+        margin: 0 0 2px 0 !important;
+        text-align: start !important;
+        display: block !important;
+    }
+
+    /* כפיית רוחב מלא וגובה נוח ללחיצה על כל תיבות הקלט (Inputs) והסלקט (Select) של החברה */
+    .form-row input,
+    .form-row select {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        height: 34px !important;
+        font-size: 16px !important;
+        padding: 6px 10px !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        display: block !important;
+    }
+
+    /* שורת הלוגו או הערות רחבות */
+    .full-width-row {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: start !important;
+        width: 100% !important;
+        gap: 4px !important;
+    }
+
+    .full-width-row label {
+        width: 100% !important;
+        text-align: start !important;
+        font-size: 16px !important;
+    }
+
+    .full-width-row input,
+    .full-width-row textarea {
+        width: 100% !important;
+        height: auto !important;
+        font-size: 16px !important;
+        box-sizing: border-box !important;
+        padding: 8px !important;
+    }
+
+    /* שורת כפתורי הפעולה הגלובלית - מפרק את ה-flex הקיים לבלוקים אנכיים נוחים ללחיצה במובייל */
+    .global-action-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding-left: 0 !important;   /* ביטול של ה-4 ס"מ של המחשב במצב מובייל */
+        padding-right: 0 !important;  /* ביטול של ה-4 ס"מ של המחשב במצב מובייל */
+        width: 100% !important;
+        gap: 10px !important;
+        margin-top: 20px !important;
+        flex-wrap: wrap !important;
+    }
+
+    /* התאמת כפתורי הפעולה, הקישורים והטפסים של דף החברה לרוחב מלא של 100% במובייל */
+    .btn-action,
+    .global-action-bar a,
+    .global-action-bar a button,
+    .global-action-bar form,
+    .global-action-bar form button {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 44px !important;      /* גובה קבוע, יציב ונוח ללחיצה בטלפונים */
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    /* תיקון לדיב גמיש כללי שלא ישבור את המבנה בטלפון */
+    div[style*="display: flex"] {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* כותרת ראשית של דף הגדרות חברה */
+    h1 {
+        width: 100% !important;
+        text-align: center !important;
+        font-size: 26px !important;
+        margin: 0 0 15px 0 !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
+
+</head>
+<body dir="ltr">
+<div class="container">
+    <div class="column1"></div>
+    <div class="column2">
+
+        <!-- TITLE -->
+        <h1 style="text-align: center;">
+            Add or Update Company Details
+        </h1>
+
+        <form action="{{ url_for('us_app.us_company') }}" method="POST" id="company-form">
+            <input type="hidden" id="company_id" name="company_id" value="{{ company.id if company else '' }}">
+
+            <div style="height: 0.1cm;"></div>
+
+            <div class="form-wrapper">
+                <div class="form-container">
+
+                    <!-- COLUMN 1 -->
+                    <div class="form-column">
+                        <div class="form-row">
+                            <label for="name">Company Name:</label>
+                            <input type="text" id="name" name="name" value="{{ company.name if company else '' }}" required>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="company_id_number">EIN / Federal Tax ID:</label>
+                            <input type="text" id="company_id_number" name="company_id_number" value="{{ company_db.company_id_number if company_db else '' }}" placeholder="XX-XXXXXXX" required>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="deduction_file">Payroll / Withholding ID:</label>
+                            <input type="text" id="deduction_file" name="deduction_file" value="{{ company.deduction_file if company else '' }}">
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 2 -->
+                    <div class="form-column">
+                        <div class="form-row">
+                            <label for="address">Street Address:</label>
+                            <input type="text" id="address" name="address" value="{{ company.address if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="city">City / State:</label>
+                            <input type="text" id="city" name="city" value="{{ company.city if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="postal_code">ZIP / Postal Code:</label>
+                            <input type="text" id="postal_code" name="postal_code" value="{{ company.postal_code if company else '' }}">
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 3 -->
+                    <div class="form-column">
+                        <div class="form-row">
+                            <label for="phone">Phone Number:</label>
+                            <input type="text" id="phone" name="phone" value="{{ company.phone if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="email">Business Email:</label>
+                            <input type="text" id="email" name="email" value="{{ company.email if company else '' }}">
+                        </div>
+
+                        <div class="form-row">
+                            <label for="logo">Company Logo (URL):</label>
+                            <input type="text" id="logo" name="logo" value="{{ company.logo if company else '' }}">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+
+        <!-- ERROR MESSAGE -->
+        <div id="error-message" style="color: red; text-align: center; margin-top: 10px;"></div>
+
+        <div style="height: 2.5cm;"></div>
+
+        <!-- ACTION BUTTONS BAR -->
+        <div class="global-action-bar">
+            <!-- 1. Back to US Dashboard -->
+            <a href="{{ url_for('us_app.us_dashboard') }}" style="text-decoration: none;">
+                <button type="button" class="btn-action btn-nav">
+                    Back to US Dashboard
+                </button>
+            </a>
+
+<!-- 1. form (the red button now opens the modal; OK in the modal submits this form) -->
+<form id="clearCompanyForm" method="POST" action="{{ url_for('us_app.us_clear_company_data') }}" style="margin: 0; padding: 0;"
+      onsubmit="return (window.openClearCompanyModal ? openClearCompanyModal() : confirm(document.getElementById('clearCompanyConfirmText').textContent.trim()));">
+    <span id="clearCompanyConfirmText" data-i18n="company.clear_confirm" style="display: none;">
+        ⚠️ Warning: Are you sure you want to permanently clear all company details?
+    </span>
+    <button type="submit" id="clearCompanyBtn" data-i18n="company.clear" class="btn-action btn-clear-data">
+        Clear Data 
+    </button>
+</form>
+
+<!-- 2. the popup -->
+<div id="clearCompanyModal" class="cc-overlay" role="dialog" aria-modal="true" aria-labelledby="ccMessage">
+    <div class="cc-box" id="ccBox">
+        <p id="ccMessage" class="cc-message"></p>
+        <div class="cc-actions">
+            <button type="button" id="ccCancel" class="cc-btn cc-cancel"></button>
+            <button type="button" id="ccConfirm" class="cc-btn cc-danger"></button>
+        </div>
+    </div>
+</div>
+
+            <!-- 3. Update & Save -->
+            <button type="button" onclick="validateForm()" class="btn-action btn-save">
+                💾 Update &amp; Save
+            </button>
+        </div>
+
+        <!-- AUTOMATIC EMAIL FORWARDING INSTRUCTIONS -->
+        <div id="emailForwardInstructions" style="
+            max-width: 720px;
+            margin: 35px auto 25px auto;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            padding: 18px 22px;
+            color: #ffffff;
+            direction: ltr;
+            text-align: left;
+            line-height: 1.7;
+            font-size: 16px;
+        ">
+            <strong style="font-size: 17px; color: #7dd3fc;">📧 Automatic Invoice &amp; Receipt Capture via Email:</strong>
+            <p style="margin: 8px 0;">
+                To automatically import vendors, products, and expenses from your inbox, forward emails from your registered business email to:
+                <code style="background: #1e293b; color: #4ade80; padding: 3px 8px; border-radius: 5px; font-weight: bold; display: inline-block;">appsalarybeno@gmail.com</code>
+            </p>
+            <ul style="margin: 6px 0 12px 0; padding-left: 22px;">
+                <li>To import a <strong>Vendor Invoice + Inventory Items</strong> — include in the email subject: <strong style="color: #fde047;">Invoice</strong></li>
+                <li>To import a <strong>Receipt / Expense Entry</strong> — include in the email subject: <strong style="color: #fde047;">Receipt</strong></li>
+            </ul>
+            <div style="border-top: 1px solid rgba(255,255,255,0.15); padding-top: 10px;">
+                <a href="/static/forward_guide.html" style="color: #38bdf8; font-weight: bold; text-decoration: underline; font-size: 15px;">
+                    📘 Step-by-Step Guide: How to Set Up Auto-Forwarding in Gmail &amp; Outlook →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const formBody = document.getElementById('company-form');
+    if (formBody) {
+        const allFields = Array.from(formBody.querySelectorAll('input, textarea, select'));
+
+        formBody.addEventListener('keydown', function (event) {
+            const key = event.key;
+            const current = event.target;
+            const index = allFields.indexOf(current);
+
+            if (index === -1) return;
+
+            // אם השדה הוא select ונלחץ חץ למטה — נפתח את הרשימה
+            if (current.tagName === 'SELECT' && key === 'ArrowDown') {
+                current.size = current.options.length; // פותח את כל האפשרויות
+                event.preventDefault();
+                return;
+            }
+
+            // אם השדה הוא select ונלחץ חץ למעלה — סוגר את הרשימה
+            if (current.tagName === 'SELECT' && key === 'ArrowUp') {
+                current.size = 1;
+                event.preventDefault();
+                return;
+            }
+
+            // ניווט רגיל בין שדות
+            if (key === 'ArrowDown' && index < allFields.length - 1) {
+                allFields[index + 1].focus();
+                event.preventDefault();
+            }
+            if (key === 'ArrowUp' && index > 0) {
+                allFields[index - 1].focus();
+                event.preventDefault();
+            }
+        });
+
+        // הדגשה כששדה נבחר
+        allFields.forEach(field => {
+            field.addEventListener('focus', () => {
+                field.style.backgroundColor = '#e6f7ff';
+                field.style.outline = '1px solid #007bff';
+                if (field.tagName === 'SELECT') {
+                    field.size = 1; // סגור את הרשימה כברירת מחדל
+                }
+            });
+            field.addEventListener('blur', () => {
+                field.style.backgroundColor = '';
+                field.style.outline = '';
+                if (field.tagName === 'SELECT') {
+                    field.size = 1; // סגור את הרשימה כשמאבדים פוקוס
+                }
+            });
+        });
+    }
+});
+</script>
+
+
+<!--  FORCE POPUP MSG CLEAR COMPANY WITH TRANSLATE   -->
+<script>
+(function () {
+    // msg = warning text, btn = red button text, cancel = Cancel button text
+    var T = {
+        en: { btn: "Clear Data", cancel: "Cancel", msg: "⚠️ Warning: Are you sure you want to permanently clear all company details?" },
+    };
+    var RTL = { he: 1, ar: 1, fa: 1 };
+
+    function hasHebrew(s) { return /[\u0590-\u05FF]/.test(s || ""); }
+
+    function currentLang() {
+        var l = document.documentElement.lang || "";
+        try { l = l || localStorage.getItem("lang") || ""; } catch (e) {}
+        l = String(l || "{{ language or 'he' }}").toLowerCase().split("-")[0];
+        if (l === "iw") l = "he";
+        return T[l] ? l : "en";
+    }
+
+    // Uses the text that lang.js already put in the page (data-i18n). Falls back to the table
+    // above when it is missing or still Hebrew in a non-Hebrew page.
+    function readTexts() {
+        var lang = currentLang(), entry = T[lang];
+        var spanEl = document.getElementById("clearCompanyConfirmText");
+        var btnEl = document.getElementById("clearCompanyBtn");
+        var msg = spanEl ? String(spanEl.textContent || "").trim() : "";
+        var ok = btnEl ? String(btnEl.textContent || "").trim() : "";
+        if (!msg || (lang !== "he" && hasHebrew(msg))) msg = entry.msg;
+        if (!ok || (lang !== "he" && hasHebrew(ok))) ok = entry.btn;
+        return { lang: lang, msg: msg, ok: ok, cancel: entry.cancel, rtl: !!RTL[lang] };
+    }
+
+    function closeModal() {
+        var modal = document.getElementById("clearCompanyModal");
+        if (modal) modal.classList.remove("cc-open");
+        var btn = document.getElementById("clearCompanyBtn");
+        if (btn && btn.focus) btn.focus();
+    }
+
+    // called by the form's onsubmit. Returns false = do NOT submit yet.
+    window.openClearCompanyModal = function () {
+        var modal = document.getElementById("clearCompanyModal");
+        if (!modal) return confirm(readTexts().msg);          // safety net: never delete without asking
+        var t = readTexts();
+        document.getElementById("ccMessage").textContent = t.msg;
+        document.getElementById("ccCancel").textContent = t.cancel;
+        document.getElementById("ccConfirm").textContent = t.ok;
+        document.getElementById("ccBox").setAttribute("dir", t.rtl ? "rtl" : "ltr");
+        modal.classList.add("cc-open");
+
+        document.getElementById("ccCancel").focus();          // the safe choice is focused
+        return false;
+    };
+
+    function wire() {
+        var modal = document.getElementById("clearCompanyModal");
+        var form = document.getElementById("clearCompanyForm");
+        if (!modal || !form) return;
+
+        document.getElementById("ccCancel").addEventListener("click", closeModal);
+        document.getElementById("ccConfirm").addEventListener("click", function () {
+            this.disabled = true;                              // no double submit
+            form.submit();                                     // does not re-run onsubmit
+        });
+        modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && modal.classList.contains("cc-open")) closeModal();
+        });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+    else wire();
+
+    window.__clearCompanyTexts = readTexts;                    
+})();
+</script>
+
+
+    <!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>
