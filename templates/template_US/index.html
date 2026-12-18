@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBill US — Payroll &amp; IRS Tax Suite</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; color: #1e293b; }
+        .topbar { background: #0f172a; color: #fff; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar h1 { margin: 0; font-size: 20px; }
+        .topbar a { color: #93c5fd; text-decoration: none; font-size: 14px; }
+        .container { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+        .company-banner { background: #fff; border-radius: 10px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-top: 4px solid #2563eb; display: flex; flex-direction: column; justify-content: space-between; }
+        .card h3 { margin: 0 0 8px; color: #0f172a; }
+        .card p { margin: 0 0 18px; color: #475569; font-size: 14px; line-height: 1.5; }
+        .btn { display: inline-block; background: #2563eb; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; text-align: center; }
+        .btn:hover { background: #1d4ed8; }
+        .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 12px; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <h1>🇺🇸 QuickBill US — Federal Tax, Payroll &amp; Invoicing</h1>
+        <form action="{{ url_for('logout') }}" method="POST" style="margin:0;">
+            <button type="submit" style="background:#dc2626; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:700; font-size:14px; cursor:pointer;">
+                🚪 Logout
+            </button>
+        </form>
+    </div>
+
+{% if recent_checks %}
+<div style="max-width: 1100px; margin: 14px auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+    <!-- 1st Row: Sticky Header so you can ALWAYS close it even after scrolling 1,000 rows -->
+    <div onclick="const body=document.getElementById('checksAccordionBody'); const arrow=document.getElementById('checksArrow'); if(body.style.display==='none'){body.style.display='block'; arrow.textContent='▲';}else{body.style.display='none'; arrow.textContent='▼';}"
+         style="position: sticky; top: 0; z-index: 30; padding: 11px 16px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; border-radius: 8px 8px 0 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #0f172a; user-select: none;">
+        <span>💵 Payroll Checks Issued ({{ recent_checks|length }})</span>
+        <span style="font-size: 13px; color: #2563eb; background: #eff6ff; padding: 4px 10px; border-radius: 5px; border: 1px solid #bfdbfe;">
+            <span id="checksArrow">▼</span> Click to View / Hide
+        </span>
+    </div>
+
+    <div id="checksAccordionBody" style="display: none;">
+        <!-- 2nd Row: Smart Search Bar + Search Button -->
+        <div style="position: sticky; top: 43px; z-index: 25; padding: 10px 14px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; display: flex; gap: 8px; align-items: center;">
+            <input type="text" id="checkSearchInput"
+                   placeholder="🔍 Search check #, employee name, date, or $ amount..."
+                   onkeyup="if(event.key==='Enter') filterSmartTable('checkSearchInput', 'checksTableBody', 'checkMatchCount');"
+                   style="flex: 1; height: 34px; padding: 0 12px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13.5px; background: #fff;">
+            <button type="button" onclick="filterSmartTable('checkSearchInput', 'checksTableBody', 'checkMatchCount');"
+                    style="height: 34px; padding: 0 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px;">
+                Search
+            </button>
+            <button type="button" onclick="document.getElementById('checkSearchInput').value=''; filterSmartTable('checkSearchInput', 'checksTableBody', 'checkMatchCount');"
+                    style="height: 34px; padding: 0 10px; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12.5px;">
+                Clear
+            </button>
+            <span id="checkMatchCount" style="font-size: 12px; color: #475569; font-weight: 600; white-space: nowrap;"></span>
+        </div>
+
+        <div style="max-height: 280px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead style="background: #e2e8f0; position: sticky; top: 0; z-index: 10;">
+                    <tr>
+                        <th style="padding: 8px 12px; text-align: left;">Check #</th>
+                        <th style="padding: 8px 12px; text-align: left;">Date</th>
+                        <th style="padding: 8px 12px; text-align: left;">Employee</th>
+                        <th style="padding: 8px 12px; text-align: right;">Gross ($)</th>
+                        <th style="padding: 8px 12px; text-align: right;">Net Check ($)</th>
+                        <th style="padding: 8px 12px; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="checksTableBody">
+                    {% for chk in recent_checks %}
+                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                        <td style="padding: 7px 12px; font-weight: 700;">#{{ chk.check_number or chk.id }}</td>
+                        <td style="padding: 7px 12px;">{{ chk.pay_date }}</td>
+                        <td style="padding: 7px 12px;">{{ chk.employee.first_name ~ ' ' ~ chk.employee.last_name if chk.employee else 'Employee' }}</td>
+                        <td style="padding: 7px 12px; text-align: right;">${{ "{:,.2f}".format(chk.gross_pay or 0) }}</td>
+                        <td style="padding: 7px 12px; text-align: right; color: #16a34a; font-weight: 700;">${{ "{:,.2f}".format(chk.net_pay or 0) }}</td>
+                        <td style="padding: 7px 12px; text-align: center; display: flex; justify-content: center; gap: 6px;">
+                            <a href="{{ url_for('us_app.us_paystub', check_id=chk.id) }}" style="background: #2563eb; color: #fff; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 12px;">
+                                View / Print
+                            </a>
+                            <form method="POST" action="{{ url_for('us_app.delete_us_check', check_id=chk.id) }}" style="margin: 0;" onsubmit="return confirm('Delete this duplicate check?');">
+                                <button type="submit" style="background: #ef4444; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px;">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+    <div class="container">
+        <div class="company-banner">
+            <div>
+                <strong>{{ company.name }}</strong> &nbsp;|&nbsp; EIN: <code>{{ company.ein }}</code><br>
+                <small style="color:#64748b;">{{ company.address }}</small>
+            </div>
+            <div style="text-align:right;">
+                <div>Date: <strong>{{ company.today_us }}</strong></div>
+                <div>Tax Year: <strong>{{ company.tax_year }}</strong></div>
+            </div>
+        </div>
+
+        <!-- 1. כרטיסי ליבה: חשבוניות, רווח והפסד, תנועות ושכר בארה"ב -->
+        <h2 style="font-size:16px; text-transform:uppercase; color:#475569; letter-spacing:0.5px; margin:24px 0 12px;">🇺🇸 US Accounting, Billing &amp; Payroll</h2>
+        <div class="grid">
+            <div class="card">
+                <div>
+                    <span class="badge">US Billing</span>
+                    <h3>US Commercial Invoice</h3>
+                    <p>Create American-format invoices with EIN, State Sales Tax, MM/DD/YYYY dates, split payments, and credit card checkout.</p>
+                </div>
+                <a class="btn" href="/us/invoice">Open US Invoice →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge">US Financial Report</span>
+                    <h3>US Profit &amp; Loss (P&amp;L)</h3>
+                    <p>Dedicated US-only Profit &amp; Loss statement tracking paid US invoices, COGS, payroll expenses, and sales tax liability.</p>
+                </div>
+                <a class="btn" href="/us/profit">Open US Profit &amp; Loss →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge">US Payroll</span>
+                    <h3>Paystub &amp; FICA Calculator</h3>
+                    <p>Calculate Federal Income Tax, State Tax, Social Security (6.2%), Medicare (1.45%), and print US employee paychecks.</p>
+                </div>
+                <a class="btn" href="/us/paystub">Run Paystub →</a>
+            </div>
+        </div>
+
+        <!-- 2. טפסי מס פדרליים (IRS) -->
+        <h2 style="font-size:16px; text-transform:uppercase; color:#475569; letter-spacing:0.5px; margin:28px 0 12px;">🏛️ Official IRS Federal Tax Forms</h2>
+        <div class="grid">
+            <div class="card">
+                <div>
+                    <span class="badge">IRS Individual Tax</span>
+                    <h3>Form 1040 — U.S. Tax Return</h3>
+                    <p>Full annual federal income tax calculator: W-2 wages, 1099-NEC self-employment tax, Standard vs. Itemized deductions, and refund/owed summary.</p>
+                </div>
+                <a class="btn" href="/us/form-1040">Open Form 1040 →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge">Employee Onboarding</span>
+                    <h3>Form W-4 — Withholding Certificate</h3>
+                    <p>Configure employee filing status, multiple jobs adjustment, dependents tax credit, and extra federal withholding per paycheck.</p>
+                </div>
+                <a class="btn" href="/us/form-w4">Open Form W-4 →</a>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge">Annual &amp; Quarterly IRS</span>
+                    <h3>Forms W-2, 1099-NEC &amp; 941</h3>
+                    <p>Generate annual employee W-2 statements, contractor 1099-NEC forms, and quarterly Form 941 employer tax returns.</p>
+                </div>
+                <a class="btn" href="/us/form-w2">Open W-2 / 1099 / 941 →</a>
+            </div>
+        </div>
+
+        <!-- 3. ניהול לקוחות, עובדים, מוצרים ונוכחות (אותו עיצוב כרטיסים בדיוק) -->
+            <div class="card">
+                <div>
+                    <span class="badge">Company, CRM &amp; Contacts, Catalog, Reports &amp; Ledger</span>
+                    <h3>Company, Customers, Suppliers, Products, Profit &amp; Transactions</h3>
+                    <p>Manage US company profile (EIN, address), business clients, and vendors synced with your US Commercial Invoices, product SKUs, categories, dedicated US Profit &amp; Loss statement, and transaction ledger.</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a class="btn" href="{{ url_for('us_app.us_company') }}" style="background:#16a34a;">Company Profile →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_customer') }}">Customers →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_supplier') }}" style="background:#334155;">Suppliers →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_products_manage') }}">Products →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_categories') }}" style="background:#334155;">Categories →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_profit') }}" style="background:#16a34a;">Profit &amp; Loss →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_transactions') }}" style="background:#475569;">Transactions →</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge">HR &amp; Attendance</span>
+                    <h3>Employees, Hourscard &amp; Time Clock</h3>
+                    <p>Manage US staff records, hourscard calculate, live shift clock-in/out, and monthly attendance timesheets.</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a class="btn" href="{{ url_for('us_app.us_employee') }}">Employees →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_hourscard') }}">Hourscard →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_timesheet') }}" style="background:#334155;">Timesheet →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_clock_in_out') }}" style="background:#475569;">Clock Report →</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div>
+                    <span class="badge">Account &amp; Security</span>
+                    <h3>Registration, Password &amp; Backup</h3>
+                    <p>Review US company registration profile, update login credentials, or download/restore a full backup.</p>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <a class="btn" href="{{ url_for('us_app.us_clients') }}">Registration Info →</a>
+                    <a class="btn" href="{{ url_for('us_app.us_set_password') }}" style="background:#334155;">Password →</a>
+
+                    {% if session.get('owner_access') or (current_user.is_authenticated and current_user.role in ['owner', 'manager']) %}
+                    <a class="btn" href="{{ url_for('us_app.download_us_backup') }}" style="background:#15803d; margin-left:14px;">📦 Download Backup →</a>
+
+                    <form id="usRestoreForm" action="{{ url_for('us_app.restore_us_backup') }}" method="POST" enctype="multipart/form-data" style="display:inline; margin-left:10px;">
+                        <input type="file" id="usBackupZipInput" name="backup_zip" accept=".zip" style="display:none;" onchange="submitUsRestore(this)">
+                        <button type="button" class="btn" onclick="askBeforeFileSelect()" style="background:#22c55e; color:#052e16; font-weight:600; border:none; cursor:pointer;">
+                            ♻️ Restore Backup →
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+
+<!-- Collapsible IRS & SaaS Terms of Service Box -->
+        <div style="margin-top: 24px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <!-- 1st Row: Sticky Header + Short Disclaimer & Read Full Terms Toggle -->
+            <div onclick="const body=document.getElementById('saasTermsAccordionBody'); const arrow=document.getElementById('termsArrow'); if(body.style.display==='none'){body.style.display='block'; arrow.textContent='▲';}else{body.style.display='none'; arrow.textContent='▼';}"
+                 style="padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; user-select: none;">
+                <div style="font-size: 13px; color: #334155; line-height: 1.5; flex: 1; min-width: 260px;">
+                    <strong style="color: #0f172a;">⚖️ IRS &amp; Tax Disclaimer:</strong> This platform provides automated accounting, payroll calculation, and official IRS form population tools for informational purposes only, and does not constitute certified public accounting (CPA), tax, or legal advice. Users are solely responsible for verifying all figures and SSN/EIN numbers before filing.
+                </div>
+                <span style="font-size: 13px; color: #2563eb; background: #eff6ff; padding: 5px 12px; border-radius: 5px; border: 1px solid #bfdbfe; font-weight: 700; white-space: nowrap;">
+                    <span id="termsArrow">▼</span> Open / Read Full SaaS Terms
+                </span>
+            </div>
+
+            <!-- Collapsible Full SaaS Terms & Privacy Table -->
+            <div id="saasTermsAccordionBody" style="display: none; padding: 16px 18px; background: #ffffff; border-radius: 0 0 10px 10px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; color: #1e293b;">
+                    <thead>
+                        <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: left;">
+                            <th style="padding: 9px 12px; width: 28%;">Section</th>
+                            <th style="padding: 9px 12px;">Terms of Service &amp; Compliance Notice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 12px; font-weight: 700; vertical-align: top;">1. No Professional Tax or Legal Advice</td>
+                            <td style="padding: 10px 12px; line-height: 1.55;">This software is an automated financial management and document preparation tool. It is not a licensed CPA firm, enrolled agent, or law firm, and its outputs do not constitute formal tax, financial, or legal advice. Users should consult a qualified tax professional regarding specific tax obligations.</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 12px; font-weight: 700; vertical-align: top;">2. Taxpayer Verification &amp; Filing Responsibility</td>
+                            <td style="padding: 10px 12px; line-height: 1.55;">While this platform populates official IRS templates using the data entered into your account, the taxpayer and/or employer bears full legal responsibility for reviewing all forms (including Forms 1040, W-2, W-4, 941, and 1099-NEC) for accuracy and completeness prior to submission or payment.</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 12px; font-weight: 700; vertical-align: top;">3. Data Privacy &amp; Security (SSN / EIN)</td>
+                            <td style="padding: 10px 12px; line-height: 1.55;">Sensitive taxpayer and payroll records, including Social Security Numbers (SSNs), Employer Identification Numbers (EINs), and wage statements, are encrypted in transit (HTTPS) and stored strictly to operate your account and generate your requested documents. We do not sell or share your financial data with third parties.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px 12px; font-weight: 700; vertical-align: top;">4. Limitation of Liability</td>
+                            <td style="padding: 10px 12px; line-height: 1.55;">To the maximum extent permitted by applicable law, the software provider shall not be liable for any IRS or state penalties, interest, or damages resulting from inaccurate user data entry, missed filing deadlines, or unauthorized account access.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+<!-- Invoices Accordion Body WATCH ALL PREV INVOICES -->        
+        <div style="margin-top: 28px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <!-- 1st Row: Sticky Header (Always visible even with 0 invoices) -->
+            <div onclick="const body=document.getElementById('invoicesAccordionBody'); const arrow=document.getElementById('invoicesArrow'); if(body.style.display==='none'){body.style.display='block'; arrow.textContent='▲';}else{body.style.display='none'; arrow.textContent='▼';}"
+                 style="position: sticky; top: 0; z-index: 30; padding: 12px 18px; background: #f8fafc; border-bottom: 1px solid #cbd5e1; border-radius: 10px 10px 0 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #0f172a; user-select: none;">
+                <span>🧾 Recent US Commercial Invoices ({{ recent_invoices|length if recent_invoices else 0 }})</span>
+                <span style="font-size: 13px; color: #2563eb; background: #eff6ff; padding: 4px 10px; border-radius: 5px; border: 1px solid #bfdbfe;">
+                    <span id="invoicesArrow">▼</span> Click to View / Hide
+                </span>
+            </div>
+
+            <div id="invoicesAccordionBody" style="display: none;">
+                <!-- 2nd Row: Google-Style Multi-Word Smart Search + Search Button -->
+                <div style="position: sticky; top: 45px; z-index: 25; padding: 10px 16px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; display: flex; gap: 8px; align-items: center;">
+                    <input type="text" id="invoiceSearchInput"
+                           placeholder="🔍 Smart search: invoice #, customer name, date, Paid/Unpaid, or $ amount..."
+                           onkeyup="if(event.key==='Enter') filterSmartTable('invoiceSearchInput', 'invoicesTableBody', 'invoiceMatchCount');"
+                           style="flex: 1; height: 34px; padding: 0 12px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13.5px; background: #fff;">
+                    <button type="button" onclick="filterSmartTable('invoiceSearchInput', 'invoicesTableBody', 'invoiceMatchCount');"
+                            style="height: 34px; padding: 0 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px;">
+                        Search
+                    </button>
+                    <button type="button" onclick="document.getElementById('invoiceSearchInput').value=''; filterSmartTable('invoiceSearchInput', 'invoicesTableBody', 'invoiceMatchCount');"
+                            style="height: 34px; padding: 0 10px; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12.5px;">
+                        Clear
+                    </button>
+                    <span id="invoiceMatchCount" style="font-size: 12px; color: #475569; font-weight: 600; white-space: nowrap;"></span>
+                </div>
+
+                <div style="max-height: 320px; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1; text-align: left; position: sticky; top: 0; z-index: 10;">
+                                <th style="padding: 10px;">Invoice #</th>
+                                <th style="padding: 10px;">Date</th>
+                                <th style="padding: 10px;">Customer</th>
+                                <th style="padding: 10px; text-align: right;">Total ($)</th>
+                                <th style="padding: 10px; text-align: center;">Status</th>
+                                <th style="padding: 10px; text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoicesTableBody">
+                            {% for inv in recent_invoices %}
+                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                                <td style="padding: 10px; font-weight: 700;">{{ inv.invoice_number or ('INV-' ~ inv.id) }}</td>
+                                <td style="padding: 10px;">{{ inv.issue_date }}</td>
+                                <td style="padding: 10px;">{{ inv.customer_name }}</td>
+                                <td style="padding: 10px; text-align: right; font-weight: 700;">${{ "{:,.2f}".format(inv.grand_total or 0) }}</td>
+                                <td style="padding: 10px; text-align: center;">
+                                    {% if inv.status == 'Paid' %}
+                                    <span style="background:#dcfce7; color:#14532d; padding:3px 10px; border-radius:999px; font-weight:700; font-size:12px;">Paid ({{ inv.payment_method }})</span>
+                                    {% else %}
+                                    <span style="background:#fef9c3; color:#713f12; padding:3px 10px; border-radius:999px; font-weight:700; font-size:12px;">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 10px; text-align: center; display: flex; gap: 6px; justify-content: center;">
+                                    <a href="/us/invoice?id={{ inv.id }}" class="btn" style="padding: 5px 10px; font-size: 12px;">Open / Print</a>
+                                    {% if inv.status != 'Paid' %}
+                                    <form method="POST" action="/us/invoice/{{ inv.id }}/mark-paid" style="margin:0;">
+                                        <button type="submit" style="background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:700; cursor:pointer;">✓ Mark Paid</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+function filterSmartTable(inputId, tbodyId, countId) {
+    const query = (document.getElementById(inputId)?.value || '').toLowerCase().trim();
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const rows = document.querySelectorAll('#' + tbodyId + ' tr');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const rowText = row.textContent.toLowerCase();
+        const isMatch = tokens.every(token => rowText.includes(token));
+        row.style.display = isMatch ? '' : 'none';
+        if (isMatch) visibleCount++;
+    });
+
+    const countEl = document.getElementById(countId);
+    if (countEl) {
+        countEl.textContent = tokens.length ? `${visibleCount} found` : '';
+    }
+}
+</script>
+
+
+<!--  Confirm BTN Restore Data From Backup File  -->
+<script>
+function askBeforeFileSelect() {
+    const isConfirmed = confirm(
+        "⚠️ WARNING: Are you sure you want to clean all current company data and restore from a backup?\n\n" +
+        "This will permanently delete existing records and files for this company and replace them with the selected backup ZIP."
+    );
+    if (isConfirmed) {
+        document.getElementById('usBackupZipInput').click();
+    }
+}
+
+function submitUsRestore(input) {
+    if (input.files && input.files.length > 0) {
+        document.getElementById('usRestoreForm').submit();
+    }
+}
+</script>
+
+<!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>
