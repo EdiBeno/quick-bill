@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US POS Daily Z-Reports</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
+        .container { max-width: 1150px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #eee; padding-bottom: 12px; margin-bottom: 18px; }
+        .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .search-bar { display: flex; gap: 8px; margin-bottom: 18px; }
+        .search-bar input { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; font-size: 1em; }
+        .btn-home { padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; text-decoration: none; background: #6c757d; color: #fff; font-size: 0.92em; }
+        .btn-invoice { background: #17a2b8; }
+        .btn-primary { padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: #007bff; color: #fff; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 11px 10px; border-bottom: 1px solid #eee; text-align: left; font-size: 0.95em; }
+        th { background: #f8f9fa; font-weight: bold; }
+        .badge { background: #e9f5ff; color: #0066cc; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar" dir="ltr">
+        <h2 style="margin:0;">🧾 US POS Daily Z-Reports</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('us_app.us_dashboard') }}" class="btn-home btn-invoice">🏠 US Dashboard</a>
+            <a href="{{ url_for('us_app.us_transactions') }}" class="btn-home">💸 US Transactions</a>
+            <a href="{{ url_for('us_app.us_profit') }}" class="btn-home">📊 US Profit &amp; Loss</a>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('us_pos_bp.pos_dashboard') }}" class="search-bar">
+        <input type="text" name="q" value="{{ search }}" placeholder="Search by Z-Number, POS name (Square, Toast, Tabit), date, item, or receipt #...">
+        <button type="submit" class="btn-primary">Search</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>POS Source</th>
+                <th>Z-Number</th>
+                <th>Payment Breakdown</th>
+                <th>Net Sales</th>
+                <th>Sales Tax</th>
+                <th>Gross Total</th>
+                <th>Source File</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in reports %}
+            <tr>
+                <td>{{ r.date }}</td>
+                <td><span class="badge">{{ r.pos_source }}</span></td>
+                <td><b>{{ r.z_number }}</b></td>
+                <td>
+                    Cash: ${{ "{:,.2f}".format(r.payments.cash or 0) }} |
+                    Card: ${{ "{:,.2f}".format(r.payments.credit_card or 0) }}
+                    {% if r.payments.bit_online %} | Online: ${{ "{:,.2f}".format(r.payments.bit_online) }}{% endif %}
+                </td>
+                <td>${{ "{:,.2f}".format(r.totals.before_vat or 0) }}</td>
+                <td>${{ "{:,.2f}".format(r.totals.vat_amount or 0) }}</td>
+                <td style="color:#28a745; font-weight:bold;">${{ "{:,.2f}".format(r.totals.with_vat or 0) }}</td>
+                <td>
+                    {% if r.attachment_path %}
+                        <a href="{{ url_for('static', filename='uploads/' ~ r.attachment_path) }}" target="_blank">View Report</a>
+                    {% else %}---{% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8" style="text-align:center; padding:25px; color:#777;">No POS Z-Reports received yet.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+    <!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>
