@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Commercial Invoice — QuickBill US</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f1f5f9; margin: 0; color: #0f172a; }
+        .topbar { background: #0f172a; color: #fff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+        .topbar a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+        .container { max-width: 1080px; margin: 26px auto; padding: 0 18px; }
+        .history-bar { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .history-bar select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-weight: 600; }
+        .badge-paid { background: #dcfce7; color: #14532d; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+        .badge-unpaid { background: #fef9c3; color: #713f12; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+        .badge-canceled { background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; border: 1px solid #ef4444; }
+        .inv-sheet { position: relative; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+        .canceled-stamp { position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 52px; font-weight: 900; color: rgba(220, 38, 38, 0.85); border: 6px solid rgba(220, 38, 38, 0.85); padding: 10px 30px; border-radius: 12px; text-transform: uppercase; letter-spacing: 3px; pointer-events: none; z-index: 50; white-space: nowrap; background: rgba(255, 255, 255, 0.78); }
+        .cancel-reason-banner { margin-top: 18px; border: 2px solid #dc2626; background: #fef2f2; color: #991b1b; padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: 15px; }
+        .inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #1e3a8a; padding-bottom: 18px; margin-bottom: 22px; flex-wrap: wrap; gap: 16px; }
+        .inv-title h1 { margin: 0; font-size: 30px; color: #1e3a8a; letter-spacing: 0.5px; }
+        .inv-meta { text-align: right; font-size: 14px; }
+        .inv-meta input, .inv-meta select { padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; width: 145px; text-align: right; font-weight: 600; }
+        .bill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .bill-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; }
+        .bill-box h4 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; color: #475569; letter-spacing: 0.5px; }
+        .bill-box input, .bill-box select { width: 100%; box-sizing: border-box; padding: 8px 10px; margin-bottom: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; }
+        .cust-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+        .cust-card-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding: 3px 0; }
+        .cust-card-row:last-child { border-bottom: none; }
+        .btn-change-cust { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        th { background: #1e3a8a; color: #fff; padding: 10px 8px; text-align: left; font-size: 12px; text-transform: uppercase; }
+        th.num, td.num { text-align: right; }
+        td { border-bottom: 1px solid #e2e8f0; padding: 7px 6px; }
+        td input { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; }
+        td.num input { text-align: right; }
+        .btn-add { background: #eff6ff; color: #1d4ed8; border: 1px dashed #2563eb; padding: 8px 14px; border-radius: 5px; font-weight: 600; cursor: pointer; margin-bottom: 20px; }
+        .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-weight: 700; }
+        .totals-wrap { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; margin-top: 10px; }
+        .notes-box { flex: 1; min-width: 260px; }
+        .notes-box textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-family: inherit; font-size: 14px; }
+        .totals-box { width: 330px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 16px; }
+        .tot-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 15px; }
+        .tot-row.grand { border-top: 2px solid #0f172a; margin-top: 8px; padding-top: 12px; font-size: 19px; font-weight: 800; color: #0f172a; }
+        .actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-save { background: #16a34a; color: #fff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-print { background: #1d4ed8; color: #fff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+        .btn-new { background: #0f172a; color: #fff; text-decoration: none; padding: 12px 18px; font-size: 14px; font-weight: 700; border-radius: 6px; }
+        .saved-toast { background: #dcfce7; border: 1px solid #16a34a; color: #14532d; padding: 10px 16px; border-radius: 6px; font-weight: 700; margin-bottom: 16px; }
+        @media print {
+            .topbar, .history-bar, .saved-toast, .btn-add, .btn-del, .btn-change-cust, #customer_select_wrapper, .actions { display: none !important; }
+            body { background: #fff; }
+            .inv-sheet { box-shadow: none; border: none; padding: 0; }
+            .canceled-stamp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            input, textarea, select { border: none !important; background: transparent !important; padding: 0 !important; appearance: none; }
+        }
+
+        /* התאמת חותמת הביטול לכל גודל מסך */
+        .canceled-stamp {
+            font-size: clamp(20px, 5.5vw, 52px);
+            padding: clamp(6px, 1.5vw, 10px) clamp(14px, 3vw, 30px);
+            max-width: 88%;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* תצוגת מובייל אנכית (מלמעלה למטה) לטבלאות המוצרים והתשלומים */
+        @media (max-width: 768px) {
+            .inv-sheet { padding: 16px; }
+            .totals-box { width: 100%; box-sizing: border-box; }
+
+            #itemsTable thead, #paymentsTable thead {
+                display: none;
+            }
+            #itemsTable, #itemsTable tbody, #itemsTable tr, #itemsTable td,
+            #paymentsTable, #paymentsTable tbody, #paymentsTable tr, #paymentsTable td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            #itemsTable tr, #paymentsTable tr {
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 10px;
+                margin-bottom: 12px;
+            }
+            #itemsTable td, #paymentsTable td {
+                border-bottom: 1px dashed #e2e8f0;
+                padding: 6px 0;
+                text-align: left !important;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+            }
+            #itemsTable td:last-child, #paymentsTable td:last-child {
+                border-bottom: none;
+                justify-content: flex-end;
+            }
+            #itemsTable td input, #paymentsTable td input, #paymentsTable td select,
+            #itemsTable td .product-search-wrapper, #paymentsTable td > div {
+                width: 62% !important;
+                text-align: left !important;
+            }
+
+            /* תוויות אוטומטיות לכל שורה במובייל - טבלת מוצרים */
+            #itemsTable td:nth-child(1)::before { content: "SKU / Code:"; font-weight: 700; font-size: 12px; color: #475569; }
+            #itemsTable td:nth-child(2)::before { content: "Description:"; font-weight: 700; font-size: 12px; color: #475569; }
+            #itemsTable td:nth-child(3)::before { content: "Qty:"; font-weight: 700; font-size: 12px; color: #475569; }
+            #itemsTable td:nth-child(4)::before { content: "Unit Price ($):"; font-weight: 700; font-size: 12px; color: #475569; }
+            #itemsTable td:nth-child(5)::before { content: "Discount (%):"; font-weight: 700; font-size: 12px; color: #475569; }
+            #itemsTable td:nth-child(6)::before { content: "Line Total ($):"; font-weight: 700; font-size: 12px; color: #475569; }
+
+            /* תוויות אוטומטיות לכל שורה במובייל - טבלת תשלומים */
+            #paymentsTable td:nth-child(1)::before { content: "Date:"; font-weight: 700; font-size: 12px; color: #475569; }
+            #paymentsTable td:nth-child(2)::before { content: "Method:"; font-weight: 700; font-size: 12px; color: #475569; }
+            #paymentsTable td:nth-child(3)::before { content: "Bank / Card:"; font-weight: 700; font-size: 12px; color: #475569; }
+            #paymentsTable td:nth-child(4)::before { content: "Routing / Ref:"; font-weight: 700; font-size: 12px; color: #475569; }
+            #paymentsTable td:nth-child(5)::before { content: "Account / # :"; font-weight: 700; font-size: 12px; color: #475569; }
+            #paymentsTable td:nth-child(6)::before { content: "Amount ($):"; font-weight: 700; font-size: 12px; color: #475569; }
+        }        
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div><strong>🇺🇸 US Commercial Invoice</strong> — Smart Customer, Product &amp; Sales Tax Engine</div>
+        <a href="/us">← Back to US Dashboard</a>
+    </div>
+
+    <div class="container">
+        {% if saved %}
+        <div class="saved-toast">✅ Invoice {{ inv.invoice_number }} saved to DB (Status: {{ inv.status }}). Paid invoices sync to Form 1040!</div>
+        {% endif %}
+
+        <div class="history-bar">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; flex:1; min-width:300px;">
+                <strong>🔍 Search US Invoices:</strong>
+                <input type="text"
+                       id="smart_invoice_search"
+                       list="saved_us_invoices_list"
+                       placeholder="Type Invoice # (001), Customer Name, Amount, or Status..."
+                       value="{% if inv %}{{ inv.invoice_number }} — {{ inv.customer_name }} (${{ '{:,.2f}'.format(inv.grand_total) }} | {{ inv.status }}){% endif %}"
+                       oninput="onSmartInvoiceSelect(this)"
+                       onfocus="this.select()"
+                       style="flex:1; min-width:260px; max-width:480px; padding:8px 12px; border:1.5px solid #2563eb; border-radius:6px; font-size:14px; font-weight:600; background:#f8fafc;">
+                <datalist id="saved_us_invoices_list">
+                    {% for item in all_invoices %}
+                    <option data-id="{{ item.id }}" value="{{ item.invoice_number }} — {{ item.customer_name }} (${{ '{:,.2f}'.format(item.grand_total) }} | {{ item.status }})"></option>
+                    {% endfor %}
+                </datalist>
+                <a href="/us/invoice" class="btn-new" style="padding:8px 14px;">+ New Invoice ({{ next_num }})</a>
+            </div>
+            <div>
+                {% if inv and inv.status == 'Canceled' %}
+                <span class="badge-canceled">🚫 CANCELED</span>
+                {% elif inv and inv.status == 'Paid' %}
+                <span class="badge-paid">✅ PAID ({{ inv.payment_method }} {{ inv.paid_date }})</span>
+                {% else %}
+                <span class="badge-unpaid">⏳ UNPAID / OPEN</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <form method="POST" action="/us/invoice" id="usInvoiceForm" onsubmit="prepareSubmit()">
+            <input type="hidden" name="invoice_id" value="{{ inv.id if inv else '' }}">
+            <input type="hidden" name="items_json" id="itemsJsonField">
+            <input type="hidden" name="sub_total" id="sub-total-input">
+            <input type="hidden" name="discount_total" id="discount-total-input">
+            <input type="hidden" name="customer_name" id="hidden_cust_name" value="{{ inv.customer_name if inv else '' }}">
+            <input type="hidden" name="customer_address" id="hidden_cust_addr" value="{{ inv.customer_address if inv else '' }}">
+            <input type="hidden" name="customer_city_state_zip" id="hidden_cust_csz" value="{{ inv.customer_city_state_zip if inv else '' }}">
+            <input type="hidden" name="customer_tin" id="hidden_cust_tin" value="{{ inv.customer_tin if inv else '' }}">
+            <input type="hidden" name="customer_phone" id="hidden_cust_phone" value="{{ inv.customer_phone if inv else '' }}">
+            <input type="hidden" name="customer_email" id="hidden_cust_email" value="{{ inv.customer_email if inv else '' }}">
+
+            <div class="inv-sheet">
+                {% if inv and inv.status == 'Canceled' %}
+                <div class="canceled-stamp">Invoice Canceled</div>
+                {% endif %}
+
+                <!-- שורה עליונה אחת: תאריך משמאל | תנאים וסטטוס באמצע | מספר חשבונית מימין -->
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #1e3a8a; padding-bottom:14px; margin-bottom:20px; flex-wrap:wrap; gap:12px; font-size:14px;">
+                    <div>
+                        <strong>Date:</strong>
+                        <input type="text" name="issue_date" value="{{ inv.issue_date if inv else company.today_us }}" style="width:110px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700; text-align:center;">
+                    </div>
+
+                    <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+                        <div>
+                            <strong>Terms:</strong>
+                            <input type="text" name="terms" value="{{ inv.terms if inv else 'Net 30' }}" style="width:95px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-weight:600; text-align:center;">
+                        </div>
+                        <div>
+                            <strong>Status:</strong>
+                            <select name="status" style="width:115px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-weight:700;">
+                                <option value="Unpaid" {% if not inv or inv.status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+                                <option value="Paid" {% if inv and inv.status == 'Paid' %}selected{% endif %}>Paid</option>
+                                {% if inv and inv.status == 'Canceled' %}
+                                <option value="Canceled" selected>Canceled</option>
+                                {% endif %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <strong style="color:#1e3a8a; font-size:16px;">INVOICE #:</strong>
+                        <input type="text" name="invoice_number" value="{{ inv.invoice_number if inv else next_num }}" style="width:140px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:4px; font-weight:800; color:#1e3a8a; text-align:right;">
+                    </div>
+                </div>
+
+                <!-- 2 תיבות זהות זו לצד זו: פרטי חברה משמאל | פרטי לקוח מימין -->
+                <div class="bill-grid">
+                    <!-- תיבה שמאלית: פרטי החברה (From) -->
+                    <div class="bill-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <h4 style="margin:0;">From (Company Details):</h4>
+                            <span style="font-size:11px; font-weight:700; color:#1e3a8a; background:#dbeafe; padding:2px 8px; border-radius:999px;">SELLER</span>
+                        </div>
+                        <div class="cust-card">
+                            <div class="cust-card-row"><strong>Company:</strong> <span>{{ company.name }}</span></div>
+                            <div class="cust-card-row"><strong>EIN / Tax ID:</strong> <code>{{ company.ein }}</code></div>
+                            <div class="cust-card-row"><strong>Address:</strong> <span>{{ company.address }}</span></div>
+                            <div class="cust-card-row"><strong>Phone:</strong> <span>{{ company.phone if company.phone else '---' }}</span></div>
+                            <div class="cust-card-row"><strong>Email:</strong> <span>{{ company.email if company.email else '---' }}</span></div>
+                        </div>
+                    </div>
+
+                    <!-- תיבה ימנית: פרטי הלקוח (Bill To) -->
+                    <div class="bill-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <h4 id="customer_title_toggle" style="margin:0;">Bill To (Customer Details):</h4>
+                            <button type="button" id="changeCustBtn" class="btn-change-cust" style="{% if not inv %}display:none;{% endif %}" onclick="resetCustomerSelect()">Change Customer</button>
+                        </div>
+
+                        <div id="customer_select_wrapper" style="{% if inv %}display:none;{% endif %}">
+                            <input type="hidden" id="customer_select" value="">
+                            <input type="text" id="customer_search_input" list="customer_datalist" placeholder="Search customer or Self-Invoice (0)..." oninput="onCustomerSearchInput(this)" style="background:#fff; font-weight:600; border:1.5px solid #2563eb;">
+                            <datalist id="customer_datalist">
+                                <option data-id="0" value="★ Self-Invoice — {{ company.name }} | {{ company.ein }}"></option>
+                                {% for c in customers_list %}
+                                <option data-id="{{ c.key }}" value="{{ c.customer_name }} | {{ c.id_number }}"></option>
+                                {% endfor %}
+                            </datalist>
+                        </div>
+
+                        <div id="customer_details" class="cust-card" style="{% if not inv %}display:none;{% endif %}">
+                            <div class="cust-card-row"><strong>Name:</strong> <span id="customer_name_field">{{ inv.customer_name if inv else '' }}</span></div>
+                            <div id="self_billing_badge" style="display:none; color:#1d4ed8; font-size:12px; font-weight:700;">★ Self-Billing / Internal Company Invoice</div>
+                            <div class="cust-card-row"><strong>Address:</strong> <span id="customer_address_field">{{ inv.customer_address if inv else '' }}</span></div>
+                            <div class="cust-card-row"><strong>EIN / Tax ID:</strong> <span id="customer_id_field">{{ inv.customer_tin if inv else '---' }}</span></div>
+                            <div class="cust-card-row"><strong>Phone:</strong> <span id="customer_phone_field">{{ inv.customer_phone if inv and inv.customer_phone else '---' }}</span></div>
+                            <div class="cust-card-row"><strong>Email:</strong> <span id="customer_email_field">{{ inv.customer_email if inv and inv.customer_email else '---' }}</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <table id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:14%;">SKU / Code</th>
+                            <th style="width:36%;">Product / Service Description</th>
+                            <th class="num" style="width:10%;">Qty</th>
+                            <th class="num" style="width:14%;">Unit Price ($)</th>
+                            <th class="num" style="width:10%;">Disc (%)</th>
+                            <th class="num" style="width:12%;">Total ($)</th>
+                            <th style="width:4%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-tbody"></tbody>
+                </table>
+
+                <button type="button" class="btn-add" id="add-item-btn" onclick="addRow()">+ Add Line Item</button>
+
+                <div class="totals-wrap">
+                    <div class="notes-box">
+                        <label style="font-size:13px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">Notes / Payment Instructions</label>
+                        <textarea name="notes" rows="4" placeholder="Thank you for your business!">{{ inv.notes if inv else '' }}</textarea>
+                    </div>
+
+                    <div class="totals-box">
+                        <div class="tot-row"><span>Subtotal:</span><strong id="sub-total-display">$0.00</strong></div>
+                        <div class="tot-row"><span>Total Discount:</span><strong id="discount-total-display">$0.00</strong></div>
+                        <div class="tot-row">
+                            <span>State Sales Tax (%):</span>
+                            <input type="number" step="any" min="0" max="100" name="sales_tax_rate" id="vat_rate_select" value="{{ default_tax_rate }}" style="width:75px; text-align:right; padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px;" oninput="calculateTotals()">
+                        </div>
+                        <div class="tot-row"><span>Sales Tax Amount:</span><strong id="vat-amount-display">$0.00</strong></div>
+                        <div class="tot-row grand"><span>Total Due (USD):</span><span id="grand-total-display">$0.00</span></div>
+                    </div>
+                </div>
+
+                <!-- PAYMENT DETAILS & SPLIT PAYMENTS TABLE -->
+                <div style="margin-top: 26px; border-top: 2px solid #cbd5e1; padding-top: 18px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                        <h3 style="margin: 0; font-size: 16px; color: #1e3a8a; text-transform: uppercase;">💳 Payment Details &amp; Receipts</h3>
+                        <button type="button" id="add-payment-btn" class="btn-add" style="margin: 0;" onclick="addPaymentRow()">+ Add Payment Row</button>
+                    </div>
+
+                    <input type="hidden" id="grand-total-input" value="0.00">
+                    <input type="hidden" name="payments_json" id="paymentsJsonField">
+
+                    <table id="paymentsTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 12%;">Date</th>
+                                <th style="width: 15%;">Method</th>
+                                <th style="width: 18%;">Bank / Provider</th>
+                                <th style="width: 17%;">Routing / Wire Ref</th>
+                                <th style="width: 23%;">Account / Check / Card #</th>
+                                <th class="num" style="width: 11%;">Amount ($)</th>
+                                <th style="width: 4%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="payment-tbody"></tbody>
+                    </table>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 24px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px 18px; font-size: 15px;">
+                        <div>Total Paid: <strong style="color: #16a34a;">$<span id="paid-total">0.00</span></strong></div>
+                        <div>Balance Due: <strong style="color: #dc2626;">$<span id="balance-total">0.00</span></strong></div>
+                    </div>
+                </div>
+
+                {% if inv and inv.status == 'Canceled' %}
+                <div class="cancel-reason-banner">
+                    Cancellation Reason: {{ inv.cancel_reason or inv.notes or 'Canceled by user' }}
+                </div>
+                {% endif %}
+
+                <div class="actions">
+                    {% if not inv or inv.status != 'Canceled' %}
+                    <button type="submit" class="btn-save">💾 Save US Invoice to DB</button>
+                    <button type="button" onclick="payUSInvoiceNow()" style="background: #7c3aed; color: #fff; border: none; padding: 12px 22px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                        💳 Credit Card Payment
+                    </button>
+                    {% endif %}
+
+                    <button type="button" class="btn-print" onclick="window.print()">🖨️ Print Invoice / Save PDF</button>
+
+                    {% if inv and inv.id and inv.status == 'Paid' %}
+                    <button type="button" onclick="openUSCancelModal()" style="background: #dc2626; color: #fff; border: none; padding: 12px 22px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer;">
+                        🚫 Cancel Invoice
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+
+        {% if inv and inv.id and inv.status == 'Paid' %}
+        <form id="us-cancel-form" action="{{ url_for('us_app.cancel_us_invoice', inv_id=inv.id) }}" method="POST" style="display:none;">
+            <input type="hidden" id="us_cancel_reason_hidden" name="cancel_reason" value="">
+        </form>
+
+        <div id="us-cancel-invoice-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center;">
+            <div style="background:#fff; border-radius:10px; padding:24px; max-width:420px; width:90%; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+                <h3 style="color:#dc2626; margin-top:0;">⚠️ Warning — Cancel Invoice</h3>
+                <p style="color:#334155; font-size:14px;">Are you sure you want to cancel invoice <strong>{{ inv.invoice_number }}</strong>? This action is final and removes it from Form 1040 income.</p>
+                <label style="display:block; margin-bottom:6px; font-weight:700; font-size:13px;">Cancellation Reason (Required):</label>
+                <input type="text" id="us_modal_cancel_reason_input" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; margin-bottom:18px;" placeholder="Enter reason for cancellation...">
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button type="button" onclick="closeUSCancelModal()" style="background:#e2e8f0; color:#0f172a; border:none; padding:9px 16px; border-radius:5px; font-weight:700; cursor:pointer;">Close</button>
+                    <button type="button" onclick="submitUSCancelModal()" style="background:#dc2626; color:#fff; border:none; padding:9px 16px; border-radius:5px; font-weight:700; cursor:pointer;">Confirm Cancel</button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        window.itemsList = [];
+        const SAVED_ITEMS = {{ items | tojson }};
+        const SAVED_PAYMENTS = {{ saved_payments | tojson }};
+        const BANK_CATEGORIES = [
+            { id: "rent", sku: "Rental", name: "Passive income from property rental" },
+            { id: "stocks", sku: "Stocks", name: "Income from liquidation / sale of bank stocks" },
+            { id: "dividend", sku: "Dividend", name: "Income from internal dividend distribution" },
+            { id: "unspecified", sku: "General", name: "Unspecified internal income (Bank approval)" }
+        ];
+
+        function fmtUSD(n) {
+            return '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function onSmartInvoiceSelect(inputEl) {
+            const val = inputEl.value.trim();
+            if (!val) return;
+            const opts = document.querySelectorAll("#saved_us_invoices_list option");
+            for (const opt of opts) {
+                if (opt.value === val && opt.dataset.id) {
+                    window.location.href = "/us/invoice?id=" + opt.dataset.id;
+                    return;
+                }
+            }
+        }
+
+        function usToIsoDate(usStr) {
+            const parts = String(usStr || "").trim().split("/");
+            if (parts.length === 3) {
+                const [mm, dd, yyyy] = parts;
+                return `${yyyy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")}`;
+            }
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function isoToUsDate(isoStr) {
+            const parts = String(isoStr || "").trim().split("-");
+            if (parts.length === 3) {
+                const [yyyy, mm, dd] = parts;
+                return `${mm}/${dd}/${yyyy}`;
+            }
+            return "";
+        }
+
+        function createItemSelect(selectedId = "", selectedName = "", codeInput = null, priceInput = null) {
+            const uniqueId = "us_prod_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+            const wrapper = document.createElement("div");
+            wrapper.className = "product-search-wrapper";
+
+            const searchInput = document.createElement("input");
+            searchInput.type = "text";
+            searchInput.className = "product-search-input";
+            searchInput.setAttribute("list", uniqueId);
+            searchInput.placeholder = "Search product or category...";
+            searchInput.value = selectedName || "";
+
+            const hiddenInput = document.createElement("input");
+            hiddenInput.type = "hidden";
+            hiddenInput.className = "product-hidden-id";
+            hiddenInput.value = selectedId || "";
+
+            const datalist = document.createElement("datalist");
+            datalist.id = uniqueId;
+
+            const custId = document.getElementById("customer_select")?.value || "";
+
+            if (custId === "0") {
+                BANK_CATEGORIES.forEach(cat => {
+                    const opt = document.createElement("option");
+                    opt.value = cat.name;
+                    opt.dataset.id = cat.id;
+                    opt.dataset.sku = cat.sku;
+                    opt.dataset.price = "0";
+                    datalist.appendChild(opt);
+                });
+            } else {
+                (window.itemsList || []).forEach(item => {
+                    if (item.income_category === "rent" || item.income_category === "interest") return;
+                    const lang = localStorage.getItem("lang") || "en";
+                    const pName = typeof item.name === "object" ? (item.name[lang] || item.name["en"] || item.name["he"]) : item.name;
+                    const opt = document.createElement("option");
+                    opt.value = pName;
+                    opt.dataset.id = item.id;
+                    opt.dataset.sku = item.sku || item.local_id || "";
+                    opt.dataset.price = item.price || "0";
+                    datalist.appendChild(opt);
+                });
+            }
+
+            searchInput.addEventListener("input", function () {
+                const val = this.value.trim().toLowerCase();
+                let matched = null;
+                datalist.querySelectorAll("option").forEach(o => {
+                    if (o.value.trim().toLowerCase() === val) matched = o;
+                });
+
+                if (matched) {
+                    hiddenInput.value = matched.dataset.id || "";
+                    if (codeInput) codeInput.value = matched.dataset.sku || "";
+                    if (priceInput) priceInput.value = (parseFloat(matched.dataset.price) || 0).toFixed(2);
+                } else {
+                    hiddenInput.value = "";
+                }
+                calculateTotals();
+            });
+
+            wrapper.appendChild(searchInput);
+            wrapper.appendChild(hiddenInput);
+            wrapper.appendChild(datalist);
+            return wrapper;
+        }
+
+        function addRow(prefill = null) {
+            const tbody = document.getElementById("items-tbody");
+            const tr = document.createElement("tr");
+            tr.className = "invoice-row";
+
+            const codeInput = document.createElement("input");
+            codeInput.type = "text";
+            codeInput.className = "item-code-input";
+            codeInput.value = prefill ? (prefill.sku || "") : "";
+
+            const priceInput = document.createElement("input");
+            priceInput.type = "number";
+            priceInput.step = "0.01";
+            priceInput.min = "0";
+            priceInput.className = "price-input";
+            priceInput.value = prefill ? Number(prefill.price || 0).toFixed(2) : "0.00";
+            priceInput.oninput = calculateTotals;
+
+            const qtyInput = document.createElement("input");
+            qtyInput.type = "number";
+            qtyInput.step = "1";
+            qtyInput.min = "1";
+            qtyInput.max = "10000";
+            qtyInput.className = "quantity-input";
+            qtyInput.value = prefill ? Math.round(Number(prefill.qty || 1)) : "1";
+            qtyInput.oninput = calculateTotals;
+
+            const discInput = document.createElement("input");
+            discInput.type = "number";
+            discInput.step = "1";
+            discInput.min = "0";
+            discInput.max = "100";
+            discInput.className = "discount-input";
+            discInput.value = prefill ? Math.round(Number(prefill.discount || 0)) : "0";
+            discInput.oninput = calculateTotals;
+
+            const totalInput = document.createElement("input");
+            totalInput.type = "text";
+            totalInput.className = "total-input";
+            totalInput.readOnly = true;
+            totalInput.value = "0.00";
+
+            const selectWidget = createItemSelect(
+                prefill ? prefill.product_id : "",
+                prefill ? prefill.description : "",
+                codeInput,
+                priceInput
+            );
+
+            tr.innerHTML = `<td class="col-code"></td><td class="col-desc"></td><td class="num col-qty"></td><td class="num col-price"></td><td class="num col-discount"></td><td class="num col-total"></td><td style="text-align:center;"><button type="button" class="btn-del" onclick="removeRow(this)">✕</button></td>`;
+            tr.querySelector(".col-code").appendChild(codeInput);
+            tr.querySelector(".col-desc").appendChild(selectWidget);
+            tr.querySelector(".col-qty").appendChild(qtyInput);
+            tr.querySelector(".col-price").appendChild(priceInput);
+            tr.querySelector(".col-discount").appendChild(discInput);
+            tr.querySelector(".col-total").appendChild(totalInput);
+
+            tbody.appendChild(tr);
+            calculateTotals();
+        }
+
+        function removeRow(btn) {
+            const tbody = document.getElementById("items-tbody");
+            if (tbody.rows.length > 1) {
+                btn.closest("tr").remove();
+                calculateTotals();
+            }
+        }
+
+        function rebuildAllProductRows() {
+            document.querySelectorAll("#items-tbody tr").forEach(tr => {
+                const wrapper = tr.querySelector(".product-search-wrapper");
+                const codeInput = tr.querySelector(".item-code-input");
+                const priceInput = tr.querySelector(".price-input");
+                if (wrapper) {
+                    const fresh = createItemSelect("", "", codeInput, priceInput);
+                    wrapper.replaceWith(fresh);
+                }
+            });
+        }
+
+        const US_CUSTOMERS = {{ customers_list | tojson }};
+
+        function onCustomerSearchInput(inputEl) {
+            const val = inputEl.value.trim().toLowerCase();
+            const options = document.querySelectorAll("#customer_datalist option");
+            let foundId = null;
+
+            options.forEach(opt => {
+                const optVal = opt.value.trim().toLowerCase();
+                const namePart = optVal.split("|")[0].trim();
+                if (optVal === val || namePart === val) {
+                    foundId = String(opt.dataset.id || "").trim();
+                }
+            });
+
+            if (foundId !== null) {
+                document.getElementById("customer_select").value = foundId;
+                loadCustomerData();
+            }
+        }
+
+        function resetCustomerSelect() {
+            document.getElementById("customer_select").value = "";
+            document.getElementById("customer_search_input").value = "";
+            document.getElementById("customer_details").style.display = "none";
+            document.getElementById("customer_select_wrapper").style.display = "block";
+            document.getElementById("changeCustBtn").style.display = "none";
+            document.getElementById("self_billing_badge").style.display = "none";
+            rebuildAllProductRows();
+        }
+
+        function loadCustomerData() {
+            const id = document.getElementById("customer_select").value;
+            if (!id) return;
+
+            if (id === "0") {
+                const compName  = {{ company.name | tojson }};
+                const compAddr  = {{ company.street | tojson }};
+                const compCity  = {{ company.city | tojson }};
+                const compZip   = {{ company.postal_code | tojson }};
+                const compNum   = {{ company.ein | tojson }};
+                const compPhone = {{ company.phone | tojson }};
+                const compEmail = {{ company.email | tojson }};
+
+                const fullSelf = `★ ${compName}`;
+                const addr = [compAddr, compCity, compZip].filter(Boolean).join(", ");
+
+                document.getElementById("customer_name_field").innerText = fullSelf;
+                document.getElementById("self_billing_badge").style.display = "block";
+                document.getElementById("customer_address_field").innerText = addr || "Company Address";
+                document.getElementById("customer_id_field").innerText = compNum || "---";
+                document.getElementById("customer_phone_field").innerText = compPhone || "---";
+                document.getElementById("customer_email_field").innerText = compEmail || "---";
+
+                document.getElementById("hidden_cust_name").value = fullSelf;
+                document.getElementById("hidden_cust_addr").value = compAddr || addr;
+                document.getElementById("hidden_cust_csz").value = [compCity, compZip].filter(Boolean).join(" ");
+                document.getElementById("hidden_cust_tin").value = compNum || "";
+                document.getElementById("hidden_cust_phone").value = compPhone || "";
+                document.getElementById("hidden_cust_email").value = compEmail || "";
+
+                document.getElementById("customer_details").style.display = "block";
+                document.getElementById("customer_select_wrapper").style.display = "none";
+                document.getElementById("changeCustBtn").style.display = "inline-block";
+
+                rebuildAllProductRows();
+                return;
+            }
+
+            Promise.resolve(US_CUSTOMERS.find(c => String(c.key) === String(id)))
+                .then(data => {
+                    if (!data) return;
+                    const addr = [data.address, data.city, data.postal_code].filter(Boolean).join(", ");
+                    document.getElementById("customer_name_field").innerText = data.customer_name || "";
+                    document.getElementById("self_billing_badge").style.display = "none";
+                    document.getElementById("customer_address_field").innerText = addr;
+                    document.getElementById("customer_id_field").innerText = data.id_number || "---";
+                    document.getElementById("customer_phone_field").innerText = data.phone || "---";
+                    document.getElementById("customer_email_field").innerText = data.email || "---";
+
+                    document.getElementById("hidden_cust_name").value = data.customer_name || "";
+                    document.getElementById("hidden_cust_addr").value = data.address || addr;
+                    document.getElementById("hidden_cust_csz").value = [data.city, data.postal_code].filter(Boolean).join(" ");
+                    document.getElementById("hidden_cust_tin").value = data.id_number || "";
+                    document.getElementById("hidden_cust_phone").value = data.phone || "";
+                    document.getElementById("hidden_cust_email").value = data.email || "";
+
+                    document.getElementById("customer_details").style.display = "block";
+                    document.getElementById("customer_select_wrapper").style.display = "none";
+                    document.getElementById("changeCustBtn").style.display = "inline-block";
+
+                    rebuildAllProductRows();
+                });
+        }
+
+        function calculateTotals() {
+            let subTotal = 0;
+            let discountTotal = 0;
+
+            document.querySelectorAll("#items-tbody tr").forEach(row => {
+                const qty = parseFloat(row.querySelector(".quantity-input")?.value) || 0;
+                const price = parseFloat(row.querySelector(".price-input")?.value) || 0;
+                const disc = parseFloat(row.querySelector(".discount-input")?.value) || 0;
+
+                const orig = qty * price;
+                const discAmt = orig * (disc / 100);
+                const lineTotal = Math.round((orig - discAmt) * 100) / 100;
+
+                const totInp = row.querySelector(".total-input");
+                if (totInp) totInp.value = lineTotal.toFixed(2);
+
+                subTotal += lineTotal;
+                discountTotal += discAmt;
+            });
+
+            const taxRate = parseFloat(document.getElementById("vat_rate_select")?.value) || 0;
+            const taxAmt = Math.round(subTotal * (taxRate / 100) * 100) / 100;
+            const grandTotal = Math.round((subTotal + taxAmt) * 100) / 100;
+
+            document.getElementById("sub-total-display").textContent = fmtUSD(subTotal);
+            document.getElementById("discount-total-display").textContent = fmtUSD(discountTotal);
+            document.getElementById("vat-amount-display").textContent = fmtUSD(taxAmt);
+            document.getElementById("grand-total-display").textContent = fmtUSD(grandTotal);
+
+            document.getElementById("sub-total-input").value = subTotal.toFixed(2);
+            document.getElementById("discount-total-input").value = discountTotal.toFixed(2);
+
+            const grandInput = document.getElementById("grand-total-input");
+            if (grandInput) grandInput.value = grandTotal.toFixed(2);
+
+            const allPayRows = document.querySelectorAll("#payment-tbody .payment-row");
+            if (allPayRows.length === 1) {
+                const onlyRow = allPayRows[0];
+                const accInp = onlyRow.querySelector('input[name="account_number[]"]');
+                const isApproved = accInp && String(accInp.value).trim().toUpperCase() === "APPROVED";
+                const amtInp = onlyRow.querySelector(".payment-amount-input");
+                if (!isApproved && amtInp) {
+                    amtInp.value = grandTotal.toFixed(2);
+                }
+            }
+            updatePaymentTotals();
+        }
+
+        function updatePaymentTotals() {
+            const grandTotal = parseFloat(document.getElementById("grand-total-input")?.value) || 0;
+            let paid = 0;
+
+            document.querySelectorAll("#payment-tbody .payment-amount-input").forEach(inp => {
+                paid += parseFloat(inp.value) || 0;
+            });
+
+            const balance = Math.max(Math.round((grandTotal - paid) * 100) / 100, 0);
+
+            const paidEl = document.getElementById("paid-total");
+            const balEl = document.getElementById("balance-total");
+            if (paidEl) paidEl.innerText = paid.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (balEl) balEl.innerText = balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const statusSel = document.querySelector('select[name="status"]');
+            if (statusSel && grandTotal > 0 && statusSel.value !== "Canceled") {
+                statusSel.value = (balance <= 0.009) ? "Paid" : "Unpaid";
+            }
+        }
+
+        function toggleUSRowFields(selectEl, forceClear = false) {
+            const row = selectEl.closest("tr");
+            const method = selectEl.value;
+
+            const bankInp = row.querySelector('input[name="bank[]"]');
+            const branchInp = row.querySelector('input[name="branch[]"]');
+            const accInp = row.querySelector('input[name="account_number[]"]');
+
+            if (!bankInp || !branchInp || !accInp) return;
+
+            const isBasicMethod = (method === "cash" || method === "credit" || method === "zelle");
+
+            if (isBasicMethod) {
+                if (forceClear === true) {
+                    bankInp.value = "";
+                    branchInp.value = "";
+                    accInp.value = "";
+                }
+                [bankInp, branchInp, accInp].forEach(el => {
+                    el.style.opacity = "0.35";
+                    el.style.backgroundColor = "#f1f5f9";
+                    el.readOnly = true;
+                });
+            } else {
+                [bankInp, branchInp, accInp].forEach(el => {
+                    el.style.opacity = "1";
+                    el.style.backgroundColor = "#fff";
+                    el.readOnly = false;
+                });
+            }
+        }
+
+        function addPaymentRow(amount = null, date = null, method = "ach", bank = "", branch = "", account = "") {
+            const tbody = document.getElementById("payment-tbody");
+            if (!tbody) return;
+
+            const todayUS = {{ company.today_us | tojson }};
+            const dateStr = date || todayUS;
+            const isoDate = usToIsoDate(dateStr);
+            const grandVal = parseFloat(document.getElementById("grand-total-input")?.value) || 0;
+
+            let paidSoFar = 0;
+            tbody.querySelectorAll(".payment-amount-input").forEach(i => {
+                paidSoFar += parseFloat(i.value) || 0;
+            });
+            const valueToUse = (amount !== null && amount !== "") ? Number(amount) : Math.max(grandVal - paidSoFar, 0);
+
+            const tr = document.createElement("tr");
+            tr.className = "payment-row";
+            tr.innerHTML = `
+                <td>
+                    <div style="display:flex; align-items:center; gap:4px; position:relative;">
+                        <input type="text" name="payment_date[]" class="pay-date-us" value="${dateStr}" placeholder="MM/DD/YYYY" maxlength="10" style="width:100%; padding:6px 6px; border:1px solid #cbd5e1; border-radius:4px; text-align:center; font-weight:600;">
+                        <input type="date" value="${isoDate}" onchange="const td=this.closest('td'); const inp=td.querySelector('.pay-date-us'); const v=isoToUsDate(this.value); if(inp && v) inp.value=v;" style="position:absolute; right:0; width:28px; height:28px; opacity:0; cursor:pointer;">
+                        <span style="cursor:pointer; font-size:16px; pointer-events:none;">📅</span>
+                    </div>
+                </td>
+                <td>
+                    <select name="payment_method[]" class="payment-method-select" onchange="toggleUSRowFields(this, true)" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:4px;">
+                        <option value="ach" ${method === "ach" ? "selected" : ""}>ACH Transfer</option>
+                        <option value="wire" ${method === "wire" ? "selected" : ""}>Wire Transfer</option>
+                        <option value="check" ${method === "check" ? "selected" : ""}>Business Check</option>
+                        <option value="zelle" ${method === "zelle" ? "selected" : ""}>Zelle</option>
+                        <option value="credit" ${method === "credit" ? "selected" : ""}>Credit Card</option>
+                        <option value="cash" ${method === "cash" ? "selected" : ""}>Cash</option>
+                    </select>
+                </td>
+                <td><input type="text" name="bank[]" value="${bank}" placeholder="Bank Name"></td>
+                <td><input type="text" name="branch[]" value="${branch}" placeholder="Routing / Ref"></td>
+                <td><input type="text" name="account_number[]" value="${account}" placeholder="Account / Check #"></td>
+                <td class="num"><input type="number" step="0.01" min="0" class="payment-amount-input" value="${valueToUse.toFixed(2)}" oninput="updatePaymentTotals()"></td>
+                <td style="text-align:center;"><button type="button" class="btn-del" onclick="this.closest('tr').remove(); updatePaymentTotals();">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+            toggleUSRowFields(tr.querySelector(".payment-method-select"), false);
+            updatePaymentTotals();
+        }
+
+
+        let activePaymentPoll = null;
+        let paymentHandled = false;
+
+        function finalizeUSCreditPayment(amount, reference) {
+            if (paymentHandled) return;
+            paymentHandled = true;
+
+            if (activePaymentPoll) {
+                clearInterval(activePaymentPoll);
+                activePaymentPoll = null;
+            }
+
+            addPaymentRow(amount, null, "credit", "Cardcom / Stripe", reference || "APPROVED", "APPROVED");
+            if (typeof calculateTotals === "function") {
+                calculateTotals();
+            }
+            alert(`Payment of $${parseFloat(amount).toFixed(2)} approved! Click "Save US Invoice to DB" to save.`);
+        }
+
+        window.addEventListener("message", function (event) {
+            if (event.origin !== window.location.origin) return;
+            if (event.data && event.data.status === "payment_success") {
+                finalizeUSCreditPayment(event.data.amount, event.data.reference);
+            }
+        });
+
+
+        function payUSInvoiceNow() {
+            const custId = document.getElementById("customer_select")?.value || "0";
+            const invNum = document.querySelector('input[name="invoice_number"]')?.value || "";
+            const grandTotal = parseFloat(document.getElementById("grand-total-input")?.value) || 0;
+
+            let paidSoFar = 0;
+            document.querySelectorAll("#payment-tbody .payment-amount-input").forEach(inp => {
+                paidSoFar += parseFloat(inp.value) || 0;
+            });
+            const targetAmt = Math.max(Math.round((grandTotal - paidSoFar) * 100) / 100, 0);
+
+            if (targetAmt <= 0) {
+                alert("No balance remaining to charge.");
+                return;
+            }
+
+            const createLinkUrl = "{{ url_for('us_app.us_create_payment_link') }}";
+            const statusBaseUrl = "{{ url_for('us_app.us_check_payment_status', payment_id=0) }}".replace(/0$/, "");
+
+            const win = window.open("", "_blank");
+            if (!win) {
+                alert("Please allow popups to open the secure payment page.");
+                return;
+            }
+            win.document.write(`<h2 style="font-family:sans-serif;text-align:center;margin-top:20%;">Loading secure payment gateway ($${targetAmt.toFixed(2)})...</h2>`);
+
+            paymentHandled = false;
+            if (activePaymentPoll) clearInterval(activePaymentPoll);
+
+            fetch(createLinkUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    invoice_id: "{{ inv.id if inv and inv.id else '' }}",
+                    invoice_number: invNum,
+                    customer_id: custId,
+                    amount: targetAmt
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.url && data.payment_id) {
+                    win.location.href = data.url;
+                    activePaymentPoll = setInterval(() => {
+                        fetch(`${statusBaseUrl}${data.payment_id}`)
+                            .then(r => r.json())
+                            .then(st => {
+                                if (st && st.status === "paid") {
+                                    if (!win.closed) win.close();
+                                    finalizeUSCreditPayment(targetAmt, st.reference);
+                                }
+                            })
+                            .catch(() => {});
+                    }, 3000);
+                } else {
+                    if (!win.closed) win.close();
+                    alert(data.message || "Could not generate payment link.");
+                }
+            })
+            .catch(() => {
+                if (!win.closed) win.close();
+                alert("Network error creating payment link.");
+            });
+        }
+
+
+        function prepareSubmit() {
+            calculateTotals();
+            const rows = [];
+            document.querySelectorAll("#items-tbody tr").forEach(row => {
+                rows.push({
+                    sku: row.querySelector(".item-code-input")?.value || "",
+                    product_id: row.querySelector(".product-hidden-id")?.value || "",
+                    description: row.querySelector(".product-search-input")?.value || "",
+                    qty: parseFloat(row.querySelector(".quantity-input")?.value) || 0,
+                    price: parseFloat(row.querySelector(".price-input")?.value) || 0,
+                    discount: parseFloat(row.querySelector(".discount-input")?.value) || 0
+                });
+            });
+            document.getElementById("itemsJsonField").value = JSON.stringify(rows);
+
+            const payRows = [];
+            document.querySelectorAll("#payment-tbody .payment-row").forEach(tr => {
+                payRows.push({
+                    date: tr.querySelector('input[name="payment_date[]"]')?.value || "",
+                    method: tr.querySelector('select[name="payment_method[]"]')?.value || "ach",
+                    bank: tr.querySelector('input[name="bank[]"]')?.value || "",
+                    branch: tr.querySelector('input[name="branch[]"]')?.value || "",
+                    account: tr.querySelector('input[name="account_number[]"]')?.value || "",
+                    amount: parseFloat(tr.querySelector(".payment-amount-input")?.value) || 0
+                });
+            });
+            const payField = document.getElementById("paymentsJsonField");
+            if (payField) payField.value = JSON.stringify(payRows);
+        }
+
+        function openUSCancelModal() {
+            const modal = document.getElementById("us-cancel-invoice-modal");
+            if (modal) modal.style.display = "flex";
+        }
+
+        function closeUSCancelModal() {
+            const modal = document.getElementById("us-cancel-invoice-modal");
+            if (modal) modal.style.display = "none";
+            const inp = document.getElementById("us_modal_cancel_reason_input");
+            if (inp) inp.value = "";
+        }
+
+        function submitUSCancelModal() {
+            const inp = document.getElementById("us_modal_cancel_reason_input");
+            const reason = inp ? inp.value.trim() : "";
+            if (!reason) {
+                alert("Please enter a cancellation reason.");
+                return;
+            }
+            document.getElementById("us_cancel_reason_hidden").value = reason;
+            document.getElementById("us-cancel-form").submit();
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const res = await fetch("/api/products_list");
+                window.itemsList = await res.json();
+            } catch (e) {
+                window.itemsList = [];
+            }
+
+            if (SAVED_ITEMS && SAVED_ITEMS.length > 0) {
+                SAVED_ITEMS.forEach(item => addRow(item));
+            } else {
+                addRow();
+            }
+
+            if (SAVED_PAYMENTS && SAVED_PAYMENTS.length > 0) {
+                SAVED_PAYMENTS.forEach(p => {
+                    addPaymentRow(p.amount, p.date, p.method, p.bank, p.branch, p.account);
+                });
+            } else {
+                addPaymentRow();
+            }
+
+            const isCanceled = {{ 'true' if (inv and inv.status == 'Canceled') else 'false' }};
+            if (isCanceled) {
+                const statusSel = document.querySelector('select[name="status"]');
+                if (statusSel) statusSel.value = "Canceled";
+
+                document.querySelectorAll("#usInvoiceForm input, #usInvoiceForm select, #usInvoiceForm textarea").forEach(el => {
+                    el.disabled = true;
+                });
+                document.querySelectorAll("#usInvoiceForm .btn-add, #usInvoiceForm .btn-del, #changeCustBtn").forEach(btn => {
+                    btn.style.display = "none";
+                });
+            }
+        });
+    </script>
+
+<!--  DevTools F12 Browser Blocker Script  -->
+    <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+
+</body>
+</html>
